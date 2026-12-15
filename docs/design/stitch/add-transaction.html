@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tulibun — Thêm giao dịch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --soft-pink: #F9C6D4;
+      --soft-pink-tint: #FFF2F6;
+      --cream: #FFF6E8;
+      --milk-white: #FFFCF8;
+      --leaf-green: #B8E0B4;
+      --leaf-green-tint: #EDF9EC;
+      --lavender: #D8C7F2;
+      --lavender-tint: #F4EFFC;
+      --deep-pink: #E86A92;
+      --deep-pink-dark: #C94670;
+      --ink: #3E2F36;
+      --ink-muted: #6E5C64;
+      --border: #F4E4EA;
+      --shadow-card: 0 8px 20px rgba(232, 106, 146, 0.08), 0 2px 6px rgba(62, 47, 54, 0.04);
+      --shadow-key: 0 3px 8px rgba(62, 47, 54, 0.05);
+      --shadow-nav: 0 -6px 24px rgba(62, 47, 54, 0.06);
+      --shadow-fab: 0 8px 18px rgba(232, 106, 146, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 360px;
+      height: 800px;
+      overflow: hidden;
+      background: #FFFDFB;
+      color: var(--ink);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-screen {
+      width: 360px;
+      height: 800px;
+      background: linear-gradient(180deg, #FFF7FA 0%, #FFFDFB 34%, #FFF9F2 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bunny-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 15px;
+      background: var(--soft-pink-tint);
+      border: 1.5px solid var(--soft-pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(232, 106, 146, 0.12);
+    }
+
+    .screen-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    /* Expense / Income Toggle */
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      border: 1.5px solid #F3E4CE;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--ink-muted);
+    }
+
+    .toggle-btn.active {
+      background: var(--deep-pink);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(232, 106, 146, 0.25);
+    }
+
+    /* Large Amount Display */
+    .amount-card {
+      background: linear-gradient(135deg, #FFEBF1 0%, #FFF6E8 100%);
+      border: 1.5px solid #F6D8E2;
+      border-radius: 24px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .amount-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .amount-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .amount-value {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amount-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 24px;
+      background: var(--deep-pink);
+      border-radius: 999px;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    /* Category Grid */
+    .section-label {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cat-btn {
+      background: var(--milk-white);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 4px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-key);
+    }
+
+    .cat-btn.active {
+      background: var(--soft-pink-tint);
+      border: 2px solid var(--deep-pink);
+      box-shadow: 0 6px 14px rgba(232, 106, 146, 0.16);
+    }
+
+    .cat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-pink { background: var(--soft-pink-tint); }
+    .bg-cream { background: var(--cream); }
+    .bg-green { background: var(--leaf-green-tint); }
+    .bg-lavender { background: var(--lavender-tint); }
+
+    .cat-name {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .cat-btn.active .cat-name {
+      color: var(--deep-pink-dark);
+    }
+
+    /* Date Chip & Note Field */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-chip {
+      background: var(--cream);
+      border: 1.5px solid #F3E4CE;
+      border-radius: 999px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .note-input {
+      flex: 1;
+      background: var(--milk-white);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      min-width: 0;
+    }
+
+    /* Custom Number Pad */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      background: #FFF7FA;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 9px;
+    }
+
+    .num-key {
+      height: 40px;
+      background: #FFFFFF;
+      border: 1.5px solid #F3E5EB;
+      border-radius: 15px;
+      box-shadow: var(--shadow-key);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .num-key.sub {
+      font-size: 14px;
+      background: var(--cream);
+      border-color: #F3E4CE;
+    }
+
+    .num-key.del {
+      background: var(--soft-pink-tint);
+      border-color: var(--soft-pink);
+    }
+
+    /* Big Save Button */
+    .save-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F0789E 0%, #E86A92 100%);
+      box-shadow: 0 8px 18px rgba(232, 106, 146, 0.30);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 70px;
+      background: #FFFFFF;
+      border-top: 1.5px solid var(--border);
+      border-radius: 26px 26px 0 0;
+      box-shadow: var(--shadow-nav);
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 68px 1fr 1fr;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .fab-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .fab-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #F0789E 0%, #E86A92 100%);
+      border: 4px solid #FFFDFB;
+      box-shadow: var(--shadow-fab);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-16px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen">
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="bunny-badge">
+            <svg width="32" height="32" viewBox="0 0 96 96" fill="none">
+              <ellipse cx="35" cy="24" rx="8.5" ry="18" transform="rotate(-10 35 24)" fill="#FFFCF8" stroke="#3E2F36" stroke-width="3.2"/>
+              <ellipse cx="35" cy="25" rx="4.2" ry="11" transform="rotate(-10 35 25)" fill="#F9C6D4"/>
+              <ellipse cx="61" cy="24" rx="8.5" ry="18" transform="rotate(10 61 24)" fill="#FFFCF8" stroke="#3E2F36" stroke-width="3.2"/>
+              <ellipse cx="61" cy="25" rx="4.2" ry="11" transform="rotate(10 61 25)" fill="#F9C6D4"/>
+              <ellipse cx="48" cy="54" rx="29" ry="24" fill="#FFFCF8" stroke="#3E2F36" stroke-width="3.2"/>
+              <ellipse cx="30" cy="59" rx="5.5" ry="3.4" fill="#F9C6D4"/>
+              <ellipse cx="66" cy="59" rx="5.5" ry="3.4" fill="#F9C6D4"/>
+              <circle cx="37" cy="52" r="3" fill="#3E2F36"/>
+              <circle cx="59" cy="52" r="3" fill="#3E2F36"/>
+              <path d="M43 59C44.3 61.8 46.7 61.8 48 59.3C49.3 61.8 51.7 61.8 53 59" stroke="#3E2F36" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1 class="screen-title">Thêm giao dịch</h1>
+        </div>
+        <!-- Tulip Accent -->
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <path d="M16 27V16" stroke="#7CC475" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M16 24C12 24 9.5 21 9.5 18C12.5 18 15 20.5 16 24Z" fill="#B8E0B4" stroke="#3E2F36" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M10 11C10 7.5 12.5 5 16 5C19.5 5 22 7.5 22 11C22 14.5 19.5 17 16 17C12.5 17 10 14.5 10 11Z" fill="#F9C6D4" stroke="#3E2F36" stroke-width="2"/>
+          <path d="M13 6.5L16 10.5L19 6.5" stroke="#E86A92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </header>
+
+      <!-- Expense / Income Toggle -->
+      <div class="segmented-toggle" role="tablist">
+        <div class="toggle-btn active" role="tab" aria-selected="true">Chi tiêu</div>
+        <div class="toggle-btn" role="tab" aria-selected="false">Thu nhập</div>
+      </div>
+
+      <!-- Large Amount Display -->
+      <section class="amount-card">
+        <div class="amount-left">
+          <span class="amount-label">Số tiền</span>
+          <div class="amount-value">1.250.000 ₫<span class="amount-cursor"></span></div>
+        </div>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" fill="#FFFCF8" stroke="#F6D8E2" stroke-width="1.5"/>
+          <path d="M16 23V15" stroke="#7CC475" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M12 11C12 8.5 13.8 7 16 7C18.2 7 20 8.5 20 11C20 13.5 18.2 15 16 15C13.8 15 12 13.5 12 11Z" fill="#F9C6D4" stroke="#3E2F36" stroke-width="1.8"/>
+        </svg>
+      </section>
+
+      <!-- Category Grid -->
+      <section>
+        <div class="section-label">Danh mục</div>
+        <div class="cat-grid">
+          <div class="cat-btn active">
+            <div class="cat-icon bg-pink">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M5 14H23C23 19 19 23 14 23C9 23 5 19 5 14Z" fill="#F9C6D4" stroke="#3E2F36" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M8 14C8 11.2 10.7 9 14 9C17.3 9 20 11.2 20 14" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M14 5V7" stroke="#E86A92" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Ăn uống</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-cream">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M7 11H19V18C19 20.8 16.8 23 14 23H12C9.2 23 7 20.8 7 18V11Z" fill="#FFF6E8" stroke="#3E2F36" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M19 13H21C22.1 13 23 13.9 23 15C23 16.1 22.1 17 21 17H19" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Cà phê</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-lavender">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <rect x="6" y="6" width="16" height="14" rx="4.5" fill="#D8C7F2" stroke="#3E2F36" stroke-width="2.2"/>
+                <path d="M6 14H22" stroke="#3E2F36" stroke-width="2.2"/>
+                <circle cx="10" cy="17" r="1.2" fill="#3E2F36"/>
+                <circle cx="18" cy="17" r="1.2" fill="#3E2F36"/>
+              </svg>
+            </div>
+            <span class="cat-name">Di chuyển</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-pink">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M6.5 11H21.5L20.5 22C20.4 22.6 19.9 23 19.3 23H8.7C8.1 23 7.6 22.6 7.5 22L6.5 11Z" fill="#F9C6D4" stroke="#3E2F36" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M10.5 11V8.5C10.5 6.6 12.1 5 14 5C15.9 5 17.5 6.6 17.5 8.5V11" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Mua sắm</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-green">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M7 6.5C7 5.7 7.7 5 8.5 5H19.5C20.3 5 21 5.7 21 6.5V22.5L18 20.5L14 22.5L10 20.5L7 22.5V6.5Z" fill="#B8E0B4" stroke="#3E2F36" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M10.5 11H17.5M10.5 15H15.5" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Hóa đơn</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-pink">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M14 22.5C14 22.5 5.5 17.2 5.5 11.2C5.5 8.3 7.8 6 10.7 6C12.3 6 13.4 6.8 14 7.8C14.6 6.8 15.7 6 17.3 6C20.2 6 22.5 8.3 22.5 11.2C22.5 17.2 14 22.5 14 22.5Z" fill="#F9C6D4" stroke="#3E2F36" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M14 11V16M11.5 13.5H16.5" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Sức khỏe</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-lavender">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <rect x="5" y="9" width="18" height="12" rx="4" fill="#D8C7F2" stroke="#3E2F36" stroke-width="2.2"/>
+                <path d="M12.5 12.5L17 15L12.5 17.5V12.5Z" fill="#FFFCF8" stroke="#3E2F36" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Giải trí</span>
+          </div>
+
+          <div class="cat-btn">
+            <div class="cat-icon bg-green">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+                <path d="M8 12C8 10.3 9.3 9 11 9H17C18.7 9 20 10.3 20 12V19.5C20 21.2 18.7 22.5 17 22.5H11C9.3 22.5 8 21.2 8 19.5V12Z" fill="#B8E0B4" stroke="#3E2F36" stroke-width="2.2"/>
+                <path d="M10.5 6.5H17.5" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="cat-name">Tiết kiệm</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Date Chip & Optional Note -->
+      <div class="meta-row">
+        <div class="date-chip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="4" stroke="#3E2F36" stroke-width="2.2"/>
+            <path d="M3 10H21M8 3V6M16 3V6" stroke="#3E2F36" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Hôm nay, 14/12</span>
+        </div>
+        <div class="note-input">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M4 20H8L18.5 9.5C19.3 8.7 19.3 7.3 18.5 6.5L17.5 5.5C16.7 4.7 15.3 4.7 14.5 5.5L4 16V20Z" stroke="#6E5C64" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span>Ghi chú...</span>
+        </div>
+      </div>
+
+      <!-- Custom Number Pad -->
+      <div class="numpad" aria-label="Bàn phím số">
+        <div class="num-key">1</div>
+        <div class="num-key">2</div>
+        <div class="num-key">3</div>
+        <div class="num-key">4</div>
+        <div class="num-key">5</div>
+        <div class="num-key">6</div>
+        <div class="num-key">7</div>
+        <div class="num-key">8</div>
+        <div class="num-key">9</div>
+        <div class="num-key sub">000</div>
+        <div class="num-key">0</div>
+        <div class="num-key del" aria-label="Xóa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M9 6H20C21.1 6 22 6.9 22 8V16C22 17.1 21.1 18 20 18H9L3 12L9 6Z" stroke="#C94670" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M13 10L17 14M17 10L13 14" stroke="#C94670" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Big Save Button -->
+      <div class="save-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12.5L9.5 17L19 7.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Lưu</span>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <div class="nav-tab">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <path d="M5.5 13L14 6L22.5 13V21C22.5 21.8 21.8 22.5 21 22.5H7C6.2 22.5 5.5 21.8 5.5 21V13Z" stroke="#6E5C64" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span>Trang chủ</span>
+      </div>
+
+      <div class="nav-tab">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <path d="M7 21V14M14 21V9M21 21V12" stroke="#6E5C64" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span>Thống kê</span>
+      </div>
+
+      <div class="fab-slot">
+        <div class="fab-btn" aria-label="Thêm giao dịch">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav-tab">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <path d="M14 23V14" stroke="#6E5C64" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M9 10.5C9 7.5 11.2 5.5 14 5.5C16.8 5.5 19 7.5 19 10.5C19 13.5 16.8 15.5 14 15.5C11.2 15.5 9 13.5 9 10.5Z" stroke="#6E5C64" stroke-width="2.2"/>
+          <path d="M14 20.5C10.5 20.5 8.5 18.5 8.5 16" stroke="#6E5C64" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Ngân sách</span>
+      </div>
+
+      <div class="nav-tab">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="11" r="4" stroke="#6E5C64" stroke-width="2.2"/>
+          <path d="M7 22C7.8 18.8 10.5 17 14 17C17.5 17 20.2 18.8 21 22" stroke="#6E5C64" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>Cá nhân</span>
+      </div>
+    </nav>
+  </div>
+</body>
+</html>

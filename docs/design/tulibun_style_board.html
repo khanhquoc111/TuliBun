@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tulibun — Mobile App Style Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --soft-pink: #F9C6D4;
+      --soft-pink-tint: #FFF3F7;
+      --cream: #FFF6E8;
+      --milk-white: #FFFCF8;
+      --leaf-green: #B8E0B4;
+      --leaf-green-tint: #F1FAF0;
+      --lavender: #D8C7F2;
+      --lavender-tint: #F5F1FC;
+      --deep-pink: #E86A92;
+      --ink: #4A3B42;
+      --ink-soft: #8D7A83;
+      --border: #F5E6EC;
+      --shadow-soft: 0 12px 32px rgba(232, 106, 146, 0.08), 0 2px 8px rgba(74, 59, 66, 0.04);
+      --shadow-pill: 0 6px 16px rgba(74, 59, 66, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      width: 1080px;
+      padding: 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .board {
+      width: 100%;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--soft-pink-tint);
+      border: 1.5px solid var(--soft-pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .brand-title span {
+      color: var(--deep-pink);
+    }
+
+    .header-tags {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-tag {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 1.5px solid #F3E5D0;
+    }
+
+    .pill-tag.pink {
+      background: var(--soft-pink-tint);
+      color: var(--deep-pink);
+      border-color: var(--soft-pink);
+    }
+
+    /* Grid Layout */
+    .row-top {
+      display: grid;
+      grid-template-columns: 1.52fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .row-bottom {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--milk-white);
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--deep-pink);
+      display: inline-block;
+    }
+
+    .dot.green { background: var(--leaf-green); }
+    .dot.lavender { background: var(--lavender); }
+    .dot.pink { background: var(--soft-pink); }
+
+    .card-meta {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      background: #FFFFFF;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Section 1: Mascot 4 Expressions */
+    .mascot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      flex: 1;
+    }
+
+    .mascot-tile {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .mascot-tile.happy { background: linear-gradient(180deg, #FFF7FA 0%, #FFFFFF 100%); }
+    .mascot-tile.neutral { background: linear-gradient(180deg, #FFF9F0 0%, #FFFFFF 100%); }
+    .mascot-tile.worried { background: linear-gradient(180deg, #F7F4FD 0%, #FFFFFF 100%); }
+    .mascot-tile.sad { background: linear-gradient(180deg, #F4F9F3 0%, #FFFFFF 100%); }
+
+    .mascot-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--cream);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .mascot-tile.happy .mascot-label { background: var(--soft-pink-tint); color: var(--deep-pink); }
+    .mascot-tile.worried .mascot-label { background: var(--lavender-tint); color: #7C66A6; }
+    .mascot-tile.sad .mascot-label { background: var(--leaf-green-tint); color: #548A4F; }
+
+    /* Right Top Column: Launcher + Swatches */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .launcher-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .app-icon-frame {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #FCD5E1 0%, #F7B8CC 100%);
+      box-shadow: 0 12px 24px rgba(232, 106, 146, 0.22), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .launcher-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .spec-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      padding-left: 4px;
+    }
+
+    /* Section 2: Color Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .swatch-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .swatch-color {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(74, 59, 66, 0.07);
+    }
+
+    .swatch-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .swatch-hex {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    /* Section 3: 12 Category Icons */
+    .icons-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    .icon-cell {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-pink { background: var(--soft-pink-tint); }
+    .bg-cream { background: var(--cream); }
+    .bg-green { background: var(--leaf-green-tint); }
+    .bg-lavender { background: var(--lavender-tint); }
+
+    .icon-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Section 5: Tulip Budget Progress */
+    .tulip-stages {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      flex: 1;
+    }
+
+    .tulip-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-pill);
+      position: relative;
+    }
+
+    .stage-step {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .tulip-card.s1 .stage-step { background: var(--leaf-green-tint); color: #548A4F; }
+    .tulip-card.s2 .stage-step { background: var(--soft-pink-tint); color: var(--deep-pink); }
+    .tulip-card.s3 .stage-step { background: var(--soft-pink); color: #FFFFFF; }
+    .tulip-card.s4 .stage-step { background: var(--lavender-tint); color: #7C66A6; }
+
+    .stage-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .stage-bar {
+      width: 72%;
+      height: 6px;
+      border-radius: 999px;
+      background: #F4ECEF;
+      overflow: hidden;
+    }
+
+    .stage-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <!-- Header -->
+    <header class="board-header">
+      <div class="brand-lockup">
+        <div class="brand-badge">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <path d="M16 27V16" stroke="#85C47E" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M16 24C12 24 9.5 21 9.5 18C12.5 18 15 20.5 16 24Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M16 24C20 24 22.5 21 22.5 18C19.5 18 17 20.5 16 24Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M10 11C10 7.5 12.5 5 16 5C19.5 5 22 7.5 22 11C22 14.5 19.5 17 16 17C12.5 17 10 14.5 10 11Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2"/>
+            <path d="M13 6.5L16 10.5L19 6.5" stroke="#E86A92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">Tuli<span>bun</span></h1>
+      </div>
+      <div class="header-tags">
+        <span class="pill-tag pink">Personal Expense Tracker</span>
+        <span class="pill-tag">Mobile App Style Board</span>
+      </div>
+    </header>
+
+    <!-- Top Row -->
+    <div class="row-top">
+      <!-- 1. Bunny Mascot Expressions -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot"></span>Mascot Expressions</h2>
+          <span class="card-meta">4 States</span>
+        </div>
+        <div class="mascot-grid">
+          <!-- Happy -->
+          <div class="mascot-tile happy">
+            <svg width="112" height="132" viewBox="0 0 120 140" fill="none">
+              <!-- Shadow -->
+              <ellipse cx="60" cy="128" rx="34" ry="6" fill="#F5E1E8"/>
+              <!-- Ears -->
+              <ellipse cx="43" cy="28" rx="10" ry="23" transform="rotate(-10 43 28)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="43" cy="29" rx="5" ry="14" transform="rotate(-10 43 29)" fill="#F9C6D4"/>
+              <ellipse cx="77" cy="28" rx="10" ry="23" transform="rotate(10 77 28)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="77" cy="29" rx="5" ry="14" transform="rotate(10 77 29)" fill="#F9C6D4"/>
+              <!-- Chubby Body & Head -->
+              <ellipse cx="60" cy="96" rx="31" ry="28" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="60" rx="36" ry="30" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <!-- Seamless neck -->
+              <ellipse cx="60" cy="78" rx="28" ry="14" fill="#FFFCF8"/>
+              <!-- Feet -->
+              <ellipse cx="44" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="76" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <!-- Cheeks -->
+              <ellipse cx="38" cy="67" rx="6.5" ry="4" fill="#F9C6D4"/>
+              <ellipse cx="82" cy="67" rx="6.5" ry="4" fill="#F9C6D4"/>
+              <!-- Happy Dot Eyes -->
+              <circle cx="46" cy="59" r="3.4" fill="#4A3B42"/>
+              <circle cx="74" cy="59" r="3.4" fill="#4A3B42"/>
+              <circle cx="47.2" cy="57.7" r="1.1" fill="#FFFFFF"/>
+              <circle cx="75.2" cy="57.7" r="1.1" fill="#FFFFFF"/>
+              <!-- Happy Mouth -->
+              <path d="M54 66C55.5 69.5 58.5 69.5 60 66.5C61.5 69.5 64.5 69.5 66 66" stroke="#4A3B42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Sparkle -->
+              <path d="M98 34L100 39L105 41L100 43L98 48L96 43L91 41L96 39Z" fill="#E86A92"/>
+              <!-- Tulip held in paws -->
+              <path d="M84 96C84 85 86 76 86 70" stroke="#7CC475" stroke-width="3" stroke-linecap="round"/>
+              <path d="M85 88C80 86 78 82 79 79C82 79 84 83 85 88Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M78 64C78 58 82 54 86 54C90 54 94 58 94 64C94 69 90.5 72 86 72C81.5 72 78 69 78 64Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.3"/>
+              <path d="M82 56L86 62L90 56" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Paws -->
+              <ellipse cx="47" cy="95" rx="8" ry="6" transform="rotate(20 47 95)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+              <ellipse cx="76" cy="95" rx="8" ry="6" transform="rotate(-20 76 95)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+            </svg>
+            <span class="mascot-label">Happy</span>
+          </div>
+
+          <!-- Neutral -->
+          <div class="mascot-tile neutral">
+            <svg width="112" height="132" viewBox="0 0 120 140" fill="none">
+              <ellipse cx="60" cy="128" rx="34" ry="6" fill="#F3EADF"/>
+              <ellipse cx="44" cy="28" rx="10" ry="23" transform="rotate(-6 44 28)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="44" cy="29" rx="5" ry="14" transform="rotate(-6 44 29)" fill="#F9C6D4"/>
+              <ellipse cx="76" cy="28" rx="10" ry="23" transform="rotate(6 76 28)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="76" cy="29" rx="5" ry="14" transform="rotate(6 76 29)" fill="#F9C6D4"/>
+              <ellipse cx="60" cy="96" rx="31" ry="28" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="60" rx="36" ry="30" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="78" rx="28" ry="14" fill="#FFFCF8"/>
+              <ellipse cx="44" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="76" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="38" cy="67" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <ellipse cx="82" cy="67" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <circle cx="46" cy="60" r="3.2" fill="#4A3B42"/>
+              <circle cx="74" cy="60" r="3.2" fill="#4A3B42"/>
+              <path d="M56 67H64" stroke="#4A3B42" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Tulip -->
+              <path d="M84 96V70" stroke="#7CC475" stroke-width="3" stroke-linecap="round"/>
+              <path d="M84 88C79 86 77 82 78 79C81 79 83 83 84 88Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M77 64C77 58 80.5 54 84.5 54C88.5 54 92 58 92 64C92 69 88.5 72 84.5 72C80.5 72 77 69 77 64Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.3"/>
+              <path d="M81 56L84.5 62L88 56" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="47" cy="95" rx="8" ry="6" transform="rotate(15 47 95)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+              <ellipse cx="75" cy="95" rx="8" ry="6" transform="rotate(-15 75 95)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+            </svg>
+            <span class="mascot-label">Neutral</span>
+          </div>
+
+          <!-- Worried -->
+          <div class="mascot-tile worried">
+            <svg width="112" height="132" viewBox="0 0 120 140" fill="none">
+              <ellipse cx="60" cy="128" rx="34" ry="6" fill="#EBE6F6"/>
+              <ellipse cx="42" cy="30" rx="10" ry="23" transform="rotate(-16 42 30)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="42" cy="31" rx="5" ry="14" transform="rotate(-16 42 31)" fill="#F9C6D4"/>
+              <ellipse cx="78" cy="30" rx="10" ry="23" transform="rotate(16 78 30)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="78" cy="31" rx="5" ry="14" transform="rotate(16 78 31)" fill="#F9C6D4"/>
+              <ellipse cx="60" cy="96" rx="31" ry="28" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="60" rx="36" ry="30" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="78" rx="28" ry="14" fill="#FFFCF8"/>
+              <ellipse cx="44" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="76" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="38" cy="68" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <ellipse cx="82" cy="68" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <!-- Worried brows & dot eyes -->
+              <path d="M41 53L49 51" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M79 53L71 51" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="46" cy="61" r="3.2" fill="#4A3B42"/>
+              <circle cx="74" cy="61" r="3.2" fill="#4A3B42"/>
+              <!-- Wavy worried mouth -->
+              <path d="M53 68C55 66 57 69 60 67C63 65 65 68 67 66" stroke="#4A3B42" stroke-width="2.3" stroke-linecap="round"/>
+              <!-- Sweat drop -->
+              <path d="M90 48C90 48 94 53 94 56C94 58.2 92.2 60 90 60C87.8 60 86 58.2 86 56C86 53 90 48 90 48Z" fill="#D8C7F2" stroke="#4A3B42" stroke-width="1.8"/>
+              <!-- Tulip tilted -->
+              <path d="M84 96C85 87 88 79 90 73" stroke="#7CC475" stroke-width="3" stroke-linecap="round"/>
+              <path d="M86 88C81 87 79 83 80 80C83 80 85 83 86 88Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+              <g transform="rotate(14 91 65)">
+                <path d="M83 65C83 59 86.5 55 90.5 55C94.5 55 98 59 98 65C98 70 94.5 73 90.5 73C86.5 73 83 70 83 65Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.3"/>
+                <path d="M87 57L90.5 63L94 57" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <ellipse cx="48" cy="94" rx="8" ry="6" transform="rotate(10 48 94)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+              <ellipse cx="75" cy="95" rx="8" ry="6" transform="rotate(-15 75 95)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+            </svg>
+            <span class="mascot-label">Worried</span>
+          </div>
+
+          <!-- Sad -->
+          <div class="mascot-tile sad">
+            <svg width="112" height="132" viewBox="0 0 120 140" fill="none">
+              <ellipse cx="60" cy="128" rx="34" ry="6" fill="#E3EFE2"/>
+              <!-- Droopy ears -->
+              <ellipse cx="38" cy="36" rx="10" ry="22" transform="rotate(-28 38 36)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="38" cy="37" rx="5" ry="13" transform="rotate(-28 38 37)" fill="#F9C6D4"/>
+              <ellipse cx="82" cy="36" rx="10" ry="22" transform="rotate(28 82 36)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="82" cy="37" rx="5" ry="13" transform="rotate(28 82 37)" fill="#F9C6D4"/>
+              <ellipse cx="60" cy="96" rx="31" ry="28" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="62" rx="36" ry="30" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.8"/>
+              <ellipse cx="60" cy="79" rx="28" ry="14" fill="#FFFCF8"/>
+              <ellipse cx="44" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="76" cy="122" rx="10" ry="6" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+              <ellipse cx="38" cy="69" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <ellipse cx="82" cy="69" rx="6" ry="3.8" fill="#F9C6D4"/>
+              <!-- Sad dot eyes + tear -->
+              <circle cx="46" cy="62" r="3.2" fill="#4A3B42"/>
+              <circle cx="74" cy="62" r="3.2" fill="#4A3B42"/>
+              <path d="M43 65C43 65 40 69 40 71C40 72.7 41.3 74 43 74C44.7 74 46 72.7 46 71C46 69 43 65 43 65Z" fill="#BBE0F7" stroke="#4A3B42" stroke-width="1.6"/>
+              <!-- Sad frown -->
+              <path d="M55 71C57 68 63 68 65 71" stroke="#4A3B42" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- Drooping Tulip -->
+              <path d="M84 96C86 87 91 81 95 79" stroke="#7CC475" stroke-width="3" stroke-linecap="round"/>
+              <path d="M87 89C82 88 80 84 81 81C84 81 86 84 87 89Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+              <g transform="rotate(42 97 79)">
+                <path d="M90 78C90 72 93.5 68 97.5 68C101.5 68 105 72 105 78C105 83 101.5 86 97.5 86C93.5 86 90 83 90 78Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.3"/>
+                <path d="M94 70L97.5 76L101 70" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <ellipse cx="47" cy="96" rx="8" ry="6" transform="rotate(20 47 96)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+              <ellipse cx="75" cy="96" rx="8" ry="6" transform="rotate(-15 75 96)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.5"/>
+            </svg>
+            <span class="mascot-label">Sad</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Top Column: App Launcher Icon + Color Swatches -->
+      <div class="right-stack">
+        <!-- 4. App Launcher Icon -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot pink"></span>App Launcher Icon</h2>
+            <span class="card-meta">1024px Squircle</span>
+          </div>
+          <div class="launcher-row">
+            <div class="app-icon-frame">
+              <svg width="86" height="86" viewBox="0 0 96 96" fill="none">
+                <!-- Bunny Ears -->
+                <ellipse cx="35" cy="24" rx="8.5" ry="18" transform="rotate(-10 35 24)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+                <ellipse cx="35" cy="25" rx="4.2" ry="11" transform="rotate(-10 35 25)" fill="#F9C6D4"/>
+                <ellipse cx="61" cy="24" rx="8.5" ry="18" transform="rotate(10 61 24)" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+                <ellipse cx="61" cy="25" rx="4.2" ry="11" transform="rotate(10 61 25)" fill="#F9C6D4"/>
+                <!-- Bunny Head -->
+                <ellipse cx="48" cy="54" rx="29" ry="24" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.6"/>
+                <!-- Cheeks -->
+                <ellipse cx="30" cy="59" rx="5.5" ry="3.4" fill="#F9C6D4"/>
+                <ellipse cx="66" cy="59" rx="5.5" ry="3.4" fill="#F9C6D4"/>
+                <!-- Dot Eyes -->
+                <circle cx="37" cy="52" r="2.9" fill="#4A3B42"/>
+                <circle cx="59" cy="52" r="2.9" fill="#4A3B42"/>
+                <circle cx="38" cy="51" r="1" fill="#FFFFFF"/>
+                <circle cx="60" cy="51" r="1" fill="#FFFFFF"/>
+                <!-- Cute Mouth -->
+                <path d="M43 59C44.3 61.8 46.7 61.8 48 59.3C49.3 61.8 51.7 61.8 53 59" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Single Tulip on side -->
+                <path d="M72 78C72 70 74 63 74 58" stroke="#7CC475" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M73 72C68 70 67 66 68 64C71 64 72.5 68 73 72Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M67 52C67 47 70 43.5 74 43.5C78 43.5 81 47 81 52C81 56.5 78 59 74 59C70 59 67 56.5 67 52Z" fill="#E86A92" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M70.5 45.5L74 50.5L77.5 45.5" stroke="#FFFCF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="launcher-specs">
+              <span class="spec-pill">Pastel Pink Ground</span>
+              <span class="spec-pill">Bunny Head + Tulip</span>
+              <span class="spec-sub">Rounded Corner Radius 25%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Color Swatches -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot lavender"></span>Color Palette</h2>
+            <span class="card-meta">6 Swatches</span>
+          </div>
+          <div class="swatch-grid">
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #F9C6D4;"></div>
+              <span class="swatch-name">Soft Pink</span>
+              <span class="swatch-hex">#F9C6D4</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #FFF6E8;"></div>
+              <span class="swatch-name">Cream</span>
+              <span class="swatch-hex">#FFF6E8</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #FFFCF8;"></div>
+              <span class="swatch-name">Milk White</span>
+              <span class="swatch-hex">#FFFCF8</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #B8E0B4;"></div>
+              <span class="swatch-name">Leaf Green</span>
+              <span class="swatch-hex">#B8E0B4</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #D8C7F2;"></div>
+              <span class="swatch-name">Lavender</span>
+              <span class="swatch-hex">#D8C7F2</span>
+            </div>
+            <div class="swatch-item">
+              <div class="swatch-color" style="background: #E86A92;"></div>
+              <span class="swatch-name">Deep Pink</span>
+              <span class="swatch-hex">#E86A92</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="row-bottom">
+      <!-- 3. 12 Expense Category Icons -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot green"></span>Expense Category Icons</h2>
+          <span class="card-meta">12 Rounded Line Icons</span>
+        </div>
+        <div class="icons-grid">
+          <!-- 1. Food -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-pink">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M5 14H23C23 18.9706 18.9706 23 14 23C9.02944 23 5 18.9706 5 14Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 14C8 11.2 10.7 9 14 9C17.3 9 20 11.2 20 14" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M11 6V7.5M14 5V7M17 6V7.5" stroke="#E86A92" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Food</span>
+          </div>
+
+          <!-- 2. Coffee -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-cream">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M7 11H19V18C19 20.7614 16.7614 23 14 23H12C9.23858 23 7 20.7614 7 18V11Z" fill="#FFF6E8" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M19 13H21C22.1046 13 23 13.8954 23 15C23 16.1046 22.1046 17 21 17H19" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M10.5 7.5C10.5 6.5 11.5 6 11.5 5M15 7.5C15 6.5 16 6 16 5" stroke="#E86A92" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Coffee</span>
+          </div>
+
+          <!-- 3. Transport -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-lavender">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="6" y="6" width="16" height="14" rx="4.5" fill="#D8C7F2" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M6 14H22" stroke="#4A3B42" stroke-width="2.2"/>
+                <circle cx="10" cy="17" r="1.3" fill="#4A3B42"/>
+                <circle cx="18" cy="17" r="1.3" fill="#4A3B42"/>
+                <path d="M9 20V22.5M19 20V22.5" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Transport</span>
+          </div>
+
+          <!-- 4. Shopping -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-pink">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M6.5 11H21.5L20.5 22C20.4 22.6 19.9 23 19.3 23H8.7C8.1 23 7.6 22.6 7.5 22L6.5 11Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M10.5 11V8.5C10.5 6.567 12.067 5 14 5C15.933 5 17.5 6.567 17.5 8.5V11" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Shopping</span>
+          </div>
+
+          <!-- 5. Bills -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-green">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M7 6.5C7 5.67157 7.67157 5 8.5 5H19.5C20.3284 5 21 5.67157 21 6.5V22.5L18 20.5L14 22.5L10 20.5L7 22.5V6.5Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M10.5 10.5H17.5M10.5 14.5H15.5" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Bills</span>
+          </div>
+
+          <!-- 6. Health -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-pink">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M14 22.5C14 22.5 5.5 17.2 5.5 11.2C5.5 8.3 7.8 6 10.7 6C12.3 6 13.4 6.8 14 7.8C14.6 6.8 15.7 6 17.3 6C20.2 6 22.5 8.3 22.5 11.2C22.5 17.2 14 22.5 14 22.5Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M14 11V16M11.5 13.5H16.5" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Health</span>
+          </div>
+
+          <!-- 7. Entertainment -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-lavender">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="5" y="9" width="18" height="12" rx="4" fill="#D8C7F2" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M12.5 12.5L17 15L12.5 17.5V12.5Z" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Entertainment</span>
+          </div>
+
+          <!-- 8. Education -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-cream">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M14 9C11.8 7.5 8.5 7 5.5 7.5V20.5C8.5 20 11.8 20.5 14 22C16.2 20.5 19.5 20 22.5 20.5V7.5C19.5 7 16.2 7.5 14 9Z" fill="#FFF6E8" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M14 9V22" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Education</span>
+          </div>
+
+          <!-- 9. Gift -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-pink">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="6" y="12" width="16" height="10" rx="2.5" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2"/>
+                <rect x="5" y="9" width="18" height="3.5" rx="1.5" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M14 9V22" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M14 9C14 6.8 11.5 5.5 10.2 6.8C9 8 10.5 9 14 9ZM14 9C14 6.8 16.5 5.5 17.8 6.8C19 8 17.5 9 14 9Z" stroke="#E86A92" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Gift</span>
+          </div>
+
+          <!-- 10. Home -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-cream">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M5.5 13L14 6L22.5 13V21C22.5 21.8284 21.8284 22.5 21 22.5H7C6.17157 22.5 5.5 21.8284 5.5 21V13Z" fill="#FFF6E8" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M11.5 22.5V16.5C11.5 15.6716 12.1716 15 13 15H15C15.8284 15 16.5 15.6716 16.5 16.5V22.5" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Home</span>
+          </div>
+
+          <!-- 11. Salary -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-green">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="5" y="8" width="18" height="13" rx="4" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.2"/>
+                <circle cx="14" cy="14.5" r="3" fill="#FFFCF8" stroke="#4A3B42" stroke-width="2"/>
+                <path d="M8.5 11.5H9.5M18.5 17.5H19.5" stroke="#4A3B42" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="icon-label">Salary</span>
+          </div>
+
+          <!-- 12. Savings -->
+          <div class="icon-cell">
+            <div class="icon-badge bg-lavender">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M8 12C8 10.3431 9.34315 9 11 9H17C18.6569 9 20 10.3431 20 12V19.5C20 21.1569 18.6569 22.5 17 22.5H11C9.34315 22.5 8 21.1569 8 19.5V12Z" fill="#D8C7F2" stroke="#4A3B42" stroke-width="2.2"/>
+                <path d="M10.5 6.5H17.5" stroke="#4A3B42" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="14" cy="15.5" r="2.2" fill="#FFFCF8" stroke="#4A3B42" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <span class="icon-label">Savings</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Tulip Budget Progress Indicator -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot"></span>Budget Progress</h2>
+          <span class="card-meta">4 Tulip Stages</span>
+        </div>
+        <div class="tulip-stages">
+          <!-- Stage 1: Bud -->
+          <div class="tulip-card s1">
+            <span class="stage-step">1</span>
+            <svg width="78" height="92" viewBox="0 0 80 96" fill="none">
+              <ellipse cx="40" cy="86" rx="18" ry="4" fill="#EAF5E9"/>
+              <path d="M40 82V52" stroke="#7CC475" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M40 77C31 76 26 69 27 62C33 62 38 68 40 77Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M40 77C49 76 54 69 53 62C47 62 42 68 40 77Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <!-- Closed Bud -->
+              <path d="M33 44C33 36 37 30 40 28C43 30 47 36 47 44C47 50 44 54 40 54C36 54 33 50 33 44Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M40 28C38 35 38 44 40 54" stroke="#E86A92" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="stage-label">Bud</span>
+            <div class="stage-bar"><div class="stage-fill" style="width: 35%; background: #B8E0B4;"></div></div>
+          </div>
+
+          <!-- Stage 2: Half Open -->
+          <div class="tulip-card s2">
+            <span class="stage-step">2</span>
+            <svg width="78" height="92" viewBox="0 0 80 96" fill="none">
+              <ellipse cx="40" cy="86" rx="18" ry="4" fill="#FCEBF0"/>
+              <path d="M40 82V46" stroke="#7CC475" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M40 76C30 75 24 67 25 60C32 60 37 67 40 76Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M40 76C50 75 56 67 55 60C48 60 43 67 40 76Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <!-- Half Open Petals -->
+              <path d="M29 37C29 30 33 25 36 24C37 29 39 33 40 33C41 33 43 29 44 24C47 25 51 30 51 37C51 44 46 49 40 49C34 49 29 44 29 37Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M35 28L40 36L45 28" stroke="#E86A92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="stage-label">Half Open</span>
+            <div class="stage-bar"><div class="stage-fill" style="width: 65%; background: #F9C6D4;"></div></div>
+          </div>
+
+          <!-- Stage 3: Open -->
+          <div class="tulip-card s3">
+            <span class="stage-step">3</span>
+            <svg width="78" height="92" viewBox="0 0 80 96" fill="none">
+              <ellipse cx="40" cy="86" rx="20" ry="4" fill="#FCEBF0"/>
+              <path d="M40 82V45" stroke="#7CC475" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M40 76C29 75 23 67 24 59C32 59 37 66 40 76Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M40 76C51 75 57 67 56 59C48 59 43 66 40 76Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.3" stroke-linejoin="round"/>
+              <!-- Full Bloom -->
+              <path d="M40 20C36 24 35 32 40 38C45 32 44 24 40 20Z" fill="#E86A92" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M24 34C24 27 29 23 34 24C36 30 38 38 40 48C31 48 24 42 24 34Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M56 34C56 27 51 23 46 24C44 30 42 38 40 48C49 48 56 42 56 34Z" fill="#F9C6D4" stroke="#4A3B42" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- Sparkles -->
+              <path d="M18 22L19.5 25L22.5 26.5L19.5 28L18 31L16.5 28L13.5 26.5L16.5 25Z" fill="#E86A92"/>
+              <path d="M63 18L64 20.5L66.5 21.5L64 22.5L63 25L62 22.5L59.5 21.5L62 20.5Z" fill="#E86A92"/>
+            </svg>
+            <span class="stage-label">Open</span>
+            <div class="stage-bar"><div class="stage-fill" style="width: 100%; background: #E86A92;"></div></div>
+          </div>
+
+          <!-- Stage 4: Wilted -->
+          <div class="tulip-card s4">
+            <span class="stage-step">4</span>
+            <svg width="78" height="92" viewBox="0 0 80 96" fill="none">
+              <ellipse cx="40" cy="86" rx="18" ry="4" fill="#EFEAF8"/>
+              <!-- Bent Stem -->
+              <path d="M36 82C35 66 37 50 47 44C52 41 56 44 56 48" stroke="#99B896" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- Drooping Leaves -->
+              <path d="M36 77C28 79 23 75 24 70C29 69 34 72 36 77Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M36 77C44 80 49 77 48 72C43 71 39 73 36 77Z" fill="#B8E0B4" stroke="#4A3B42" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Wilted Flower Head -->
+              <g transform="rotate(142 55 54)">
+                <path d="M47 54C47 48 51 44 55 44C59 44 63 48 63 54C63 59 59.5 63 55 63C50.5 63 47 59 47 54Z" fill="#D8C7F2" stroke="#4A3B42" stroke-width="2.4"/>
+                <path d="M51 47L55 52L59 47" stroke="#8E75B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <!-- Fallen Petal -->
+              <ellipse cx="56" cy="82" rx="5" ry="2.6" transform="rotate(-15 56 82)" fill="#D8C7F2" stroke="#4A3B42" stroke-width="1.6"/>
+            </svg>
+            <span class="stage-label">Wilted</span>
+            <div class="stage-bar"><div class="stage-fill" style="width: 100%; background: #D8C7F2;"></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
