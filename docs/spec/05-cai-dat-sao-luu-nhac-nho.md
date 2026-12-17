@@ -26,6 +26,7 @@ Mỗi dòng có icon trong ô bo tròn nền pastel (chuông hồng, tiền kem,
 - Dùng Storage Access Framework: `ActivityResultContracts.CreateDocument("text/csv")` để người dùng chọn nơi lưu, tên gợi ý `tulibun_backup_yyyyMMdd.csv`. Không cần xin quyền lưu trữ.
 - Định dạng file theo mục 6 của `02`.
 - Xong thì hiện thông báo "Đã xuất N giao dịch".
+- File CSV chứa dữ liệu tài chính thật: không đưa lên GitHub (tên `tulibun_backup_*.csv` đã nằm trong `.gitignore`), không dùng làm dữ liệu mẫu trong test hay ảnh chụp (quy tắc C ở `08`).
 
 ## 3. Khôi phục CSV
 - `ActivityResultContracts.OpenDocument` chọn file `.csv`.

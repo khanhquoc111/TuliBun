@@ -35,6 +35,8 @@ Số tiền lưu `Long` (VNĐ nguyên). Thời gian lưu `Long` (epoch millis) t
 
 Ràng buộc duy nhất `(month, categoryId)`.
 
+Quy tắc bảo vệ dữ liệu (chi tiết ở `08`, mục G): bật `exportSchema = true`, **cấm** `fallbackToDestructiveMigration()`, mỗi lần đổi bảng phải có `Migration` kèm test.
+
 Cài đặt (DataStore): `reminderEnabled` (mặc định bật), `reminderTime` (mặc định 20:00), `seededDefaults` (đã tạo danh mục mặc định chưa).
 
 ## 2. Danh mục mặc định (tạo lần chạy đầu)

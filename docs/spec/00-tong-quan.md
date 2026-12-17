@@ -15,6 +15,8 @@ App chi tiêu cá nhân cho Android, phong cách dễ thương (thỏ + hoa tuli
 | `05-cai-dat-sao-luu-nhac-nho.md` | Cài đặt, sao lưu CSV, nhắc nhở hằng ngày |
 | `06-ke-hoach-xay-dung.md` | Các giai đoạn làm, prompt mẫu cho từng giai đoạn, cách xuất APK |
 | `07-cau-truc-du-an.md` | Cây thư mục mã nguồn, quy ước, thư viện cần dùng |
+| `08-quy-tac-cho-ai.md` | Quy tắc bắt buộc cho AI: bí mật, Git, bảo mật, dữ liệu, chất lượng (**đọc trước khi viết code**) |
+| `09-mau-cau-hinh-bao-mat.md` | Mẫu `.gitignore`, `keystore.properties.example`, cấu hình ký APK, `AGENTS.md`, lệnh kiểm tra trước commit |
 
 Nguồn thiết kế (theo thứ tự ưu tiên): file HTML xuất từ Stitch của từng màn hình (`docs/design/stitch/`) cho số đo và bố cục; ảnh chụp cùng tên để đối chiếu; `tulibun_style_board.html` cho asset SVG (thỏ, icon, tulip) và bảng màu gốc. Chi tiết thứ tự ưu tiên khi các nguồn khác nhau nằm ở `06-ke-hoach-xay-dung.md`.
 
@@ -45,3 +47,5 @@ Chưa làm (để sau): chế độ tối, nhiều ví, chi tiêu định kỳ, 
 3. **Trang chủ khi có dữ liệu chưa được thiết kế.** Dùng lại header, thẻ tổng quan của màn "Trạng thái trống" và các component của màn Ngân sách, Lịch sử. Chi tiết ở `03`.
 4. **Chưa làm chế độ tối.** Dòng "Giao diện: Pastel Hồng & Kem" trong Cài đặt chỉ hiển thị, chưa bấm được.
 5. Số tiền lưu bằng số nguyên (VNĐ, không có phần lẻ).
+6. **Dữ liệu chỉ nằm trên máy:** app không có quyền `INTERNET`, không sao lưu đám mây tự động (`allowBackup=false`), việc sao lưu do người dùng làm bằng CSV.
+7. **Không có bí mật nào trong mã nguồn.** Mật khẩu keystore nằm trong `keystore.properties` (không commit). Chi tiết ở `08` và `09`.

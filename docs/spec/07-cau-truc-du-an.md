@@ -6,7 +6,7 @@ Chia theo **tầng dữ liệu** và **từng màn hình**, đủ gọn cho app 
 ```
 tulibun/                                  ← thư mục gốc repo
 ├── docs/
-│   ├── spec/                             ← các file md 00 đến 07
+│   ├── spec/                             ← các file md 00 đến 09
 │   └── design/
 │       ├── tulibun_style_board.html      ← nguồn SVG thỏ, icon, tulip, bảng màu
 │       └── stitch/                       ← HTML xuất từ Stitch + ảnh chụp từng màn
@@ -75,8 +75,13 @@ tulibun/                                  ← thư mục gốc repo
 ├── gradle/libs.versions.toml                     ← khai báo phiên bản thư viện một chỗ
 ├── build.gradle.kts
 ├── settings.gradle.kts
-├── .gitignore
+├── AGENTS.md                                     ← tóm tắt quy tắc cho AI (mẫu ở 09)
+├── .gitignore                                    ← mẫu ở 09
+├── keystore.properties.example                   ← mẫu, chỉ có giá trị giả, được commit
 └── README.md
+
+(Trên máy bạn còn có `keystore.properties` và `local.properties` ở thư mục gốc, nhưng hai file này
+ bị `.gitignore` loại, không bao giờ lên GitHub. Keystore `.jks` cất ngoài thư mục dự án.)
 ```
 
 ## 2. Quy ước
@@ -86,6 +91,7 @@ tulibun/                                  ← thư mục gốc repo
 - **Dòng phụ thuộc đi một chiều:** `ui` gọi `domain` và `data`; `data` không biết gì về `ui`.
 - Mỗi ViewModel phơi ra **một** `StateFlow<UiState>` (trạng thái màn hình), giao diện chỉ đọc và gửi sự kiện lên.
 - Chuỗi hiển thị nằm trong `strings.xml`; mã màu, cỡ chữ chỉ nằm trong `ui/theme/`.
+- Mật khẩu, khóa, token không bao giờ nằm trong mã nguồn; bí mật chỉ ở `keystore.properties` / `local.properties` (xem `08` mục B, `09`).
 - Tên: lớp `PascalCase`, hàm và biến `camelCase`, file VectorDrawable `snake_case` (`bunny_happy.xml`).
 
 ## 3. Spec nào nằm ở đâu trong mã nguồn
@@ -102,6 +108,8 @@ tulibun/                                  ← thư mục gốc repo
 | `04` Thống kê, Ngân sách | `ui/stats/`, `ui/budget/` |
 | `05` Cài đặt, quản lý danh mục | `ui/settings/` |
 | `05` nhắc nhở hằng ngày | `reminder/` |
+| `08` quy tắc cho AI | áp dụng cho toàn bộ mã nguồn; tóm tắt ở `AGENTS.md` |
+| `09` mẫu cấu hình | `.gitignore`, `keystore.properties.example`, `app/build.gradle.kts`, `AndroidManifest.xml` |
 
 ## 4. Thư viện cần (khai báo trong `libs.versions.toml`)
 - Compose BOM, Material 3, `activity-compose`, `navigation-compose`
@@ -114,4 +122,4 @@ tulibun/                                  ← thư mục gốc repo
 Không thêm thư viện biểu đồ, thư viện tải ảnh hay thư viện mạng.
 
 ## 5. Quyền trong `AndroidManifest.xml`
-Chỉ khai báo `POST_NOTIFICATIONS`. Sao lưu CSV dùng Storage Access Framework nên không cần quyền lưu trữ.
+Chỉ khai báo `POST_NOTIFICATIONS`. **Không** khai báo `INTERNET`. Đặt `android:allowBackup="false"`, và chỉ `MainActivity` được `android:exported="true"` (xem `08` mục F, mẫu ở `09`). Sao lưu CSV dùng Storage Access Framework nên không cần quyền lưu trữ.
