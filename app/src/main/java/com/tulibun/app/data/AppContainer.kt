@@ -21,5 +21,5 @@ class AppContainer(context: Context) {
     val settingsStore = SettingsStore(appContext)
     val categoryRepository = CategoryRepository(database.categoryDao(), settingsStore)
     val transactionRepository = TransactionRepository(database.transactionDao(), database.categoryDao())
-    val budgetRepository = BudgetRepository(database.budgetDao())
+    val budgetRepository = BudgetRepository(database.budgetDao(), settingsStore)
 }

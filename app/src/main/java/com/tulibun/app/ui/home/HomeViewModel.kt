@@ -11,12 +11,13 @@ import com.tulibun.app.domain.calculateMonthStats
 import com.tulibun.app.domain.model.Budget
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.Transaction
+import com.tulibun.app.ui.navigation.ViewedMonth
 import java.time.YearMonth
 import java.time.ZoneId
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
@@ -34,13 +35,11 @@ class HomeViewModel(
     private val transactions: TransactionRepository,
     private val categories: CategoryRepository,
     private val budgets: BudgetRepository,
+    private val viewedMonth: ViewedMonth,
 ) : ViewModel() {
-    private val selectedMonth = MutableStateFlow(YearMonth.now())
     private val zone = ZoneId.systemDefault()
-    private val monthTransactions = selectedMonth.flatMapLatest { transactions.observeMonth(it, zone) }
-    private val monthBudgets = selectedMonth.flatMapLatest { budgets.observeForMonth(it) }
-
-    val uiState = combine(selectedMonth, monthTransactions, monthBudgets, categories.observeCategories(includeArchived = true)) { month, items, budgetItems, categoryItems ->
+    val uiState = viewedMonth.month.flatMapLatest { month ->
+      combine(transactions.observeMonth(month, zone), budgets.observeForMonth(month), categories.observeCategories(includeArchived = true)) { items, budgetItems, categoryItems ->
         HomeUiState(
             month = month,
             transactions = items,
@@ -49,18 +48,19 @@ class HomeViewModel(
             totalBudget = budgetItems.firstOrNull { it.categoryId == null },
             loading = false,
         )
+      }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    fun previousMonth() { selectedMonth.value = selectedMonth.value.minusMonths(1) }
-    fun nextMonth() { selectedMonth.value = selectedMonth.value.plusMonths(1) }
+    fun setMonth(month: YearMonth) = viewedMonth.select(month)
 }
 
 class HomeViewModelFactory(
     private val transactions: TransactionRepository,
     private val categories: CategoryRepository,
     private val budgets: BudgetRepository,
+    private val viewedMonth: ViewedMonth,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-        HomeViewModel(transactions, categories, budgets) as T
+        HomeViewModel(transactions, categories, budgets, viewedMonth) as T
 }

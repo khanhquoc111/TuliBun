@@ -10,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,6 +24,7 @@ import com.tulibun.app.domain.model.Transaction
 import com.tulibun.app.ui.addtransaction.AddTransactionScreen
 import com.tulibun.app.ui.addtransaction.AddTransactionViewModelFactory
 import com.tulibun.app.ui.budget.BudgetScreen
+import com.tulibun.app.ui.budget.BudgetViewModelFactory
 import com.tulibun.app.ui.components.BottomNavBar
 import com.tulibun.app.ui.history.HistoryScreen
 import com.tulibun.app.ui.history.HistoryViewModelFactory
@@ -29,6 +32,7 @@ import com.tulibun.app.ui.home.HomeScreen
 import com.tulibun.app.ui.home.HomeViewModelFactory
 import com.tulibun.app.ui.settings.SettingsScreen
 import com.tulibun.app.ui.stats.StatsScreen
+import com.tulibun.app.ui.stats.StatsViewModelFactory
 import com.tulibun.app.ui.theme.ScreenMiddle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
@@ -41,6 +45,7 @@ fun AppNavHost() {
     val context = LocalContext.current
     val app = context.applicationContext as TulibunApp
     val container = app.container
+    val viewedMonth: ViewedMonth = viewModel()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: Routes.HOME
@@ -50,13 +55,7 @@ fun AppNavHost() {
         bottomBar = {
             BottomNavBar(
                 selectedRoute = if (currentRoute.startsWith(Routes.ADD_TRANSACTION) || currentRoute == Routes.HISTORY) Routes.HOME else currentRoute,
-                onNavigate = { route ->
-                    navController.navigate(route) {
-                        launchSingleTop = true
-                        popUpTo(Routes.HOME) { saveState = true }
-                        restoreState = true
-                    }
-                },
+                onNavigate = navController::navigateToTab,
                 onAdd = { navController.navigate(Routes.ADD_TRANSACTION) { launchSingleTop = true } },
             )
         },
@@ -65,13 +64,15 @@ fun AppNavHost() {
         NavHost(navController = navController, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
             composable(Routes.HOME) {
                 HomeScreen(
-                    factory = HomeViewModelFactory(container.transactionRepository, container.categoryRepository, container.budgetRepository),
+                    factory = HomeViewModelFactory(container.transactionRepository, container.categoryRepository, container.budgetRepository, viewedMonth),
                     onAdd = { navController.navigate(Routes.ADD_TRANSACTION) { launchSingleTop = true } },
                     onOpenHistory = { navController.navigate(Routes.HISTORY) },
-                    onOpenBudget = { navController.navigate(Routes.BUDGET) { launchSingleTop = true } },
+                    onOpenBudget = { navController.navigateToTab(Routes.BUDGET) },
                 )
             }
-            composable(Routes.STATS) { StatsScreen() }
+            composable(Routes.STATS) {
+                StatsScreen(StatsViewModelFactory(container.transactionRepository, container.categoryRepository, viewedMonth))
+            }
             composable(
                 route = "${Routes.ADD_TRANSACTION}?transactionId={transactionId}",
                 arguments = listOf(navArgument("transactionId") { type = NavType.StringType; nullable = true; defaultValue = null }),
@@ -93,7 +94,7 @@ fun AppNavHost() {
             }
             composable(Routes.HISTORY) {
                 HistoryScreen(
-                    factory = HistoryViewModelFactory(container.transactionRepository, container.categoryRepository),
+                    factory = HistoryViewModelFactory(container.transactionRepository, container.categoryRepository, viewedMonth),
                     onBack = { navController.popBackStack() },
                     onEdit = { id -> navController.navigate("${Routes.ADD_TRANSACTION}?transactionId=$id") },
                     onDelete = { transaction ->
@@ -111,8 +112,30 @@ fun AppNavHost() {
                     },
                 )
             }
-            composable(Routes.BUDGET) { BudgetScreen() }
+            composable(Routes.BUDGET) {
+                BudgetScreen(BudgetViewModelFactory(container.budgetRepository, container.transactionRepository, container.categoryRepository, viewedMonth))
+            }
             composable(Routes.SETTINGS) { SettingsScreen() }
+        }
+    }
+}
+
+private fun NavHostController.navigateToTab(route: String) {
+    if (route !in Routes.tabs) return
+
+    // Temporary screens must never be saved as a tab's restorable state.
+    while (currentDestination?.route !in Routes.tabs) {
+        if (!popBackStack()) return
+    }
+    if (currentDestination?.route == route) return
+
+    if (route == Routes.HOME) {
+        popBackStack(Routes.HOME, inclusive = false, saveState = true)
+    } else {
+        navigate(route) {
+            launchSingleTop = true
+            popUpTo(Routes.HOME) { saveState = true }
+            restoreState = true
         }
     }
 }

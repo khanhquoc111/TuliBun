@@ -7,4 +7,6 @@ object Routes {
     const val HISTORY = "history"
     const val BUDGET = "budget"
     const val SETTINGS = "settings"
+
+    val tabs = setOf(HOME, STATS, BUDGET, SETTINGS)
 }

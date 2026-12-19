@@ -29,6 +29,9 @@ interface BudgetDao {
     @Update
     suspend fun update(budget: BudgetEntity): Int
 
+    @Query("DELETE FROM budgets WHERE month = :month AND categoryId = :categoryId")
+    suspend fun deleteCategoryBudget(month: String, categoryId: Long): Int
+
     @Transaction
     suspend fun save(month: String, categoryId: Long?, limitAmount: Long): Long {
         val existing = findByScope(month, categoryId)

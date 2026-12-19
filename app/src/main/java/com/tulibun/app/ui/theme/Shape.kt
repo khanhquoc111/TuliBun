@@ -11,3 +11,5 @@ val CategoryTileShape = RoundedCornerShape(18.dp)
 val IconBadgeShape = RoundedCornerShape(16.dp)
 val TransactionIconShape = RoundedCornerShape(14.dp)
 val NumberKeyShape = RoundedCornerShape(16.dp)
+val NavigationTouchSize = 48.dp
+val NavigationGlyphSize = 24.dp

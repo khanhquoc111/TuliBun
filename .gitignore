@@ -1,5 +1,6 @@
 # === Build và Gradle ===
 .gradle/
+.kotlin/
 build/
 /captures
 .externalNativeBuild/

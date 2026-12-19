@@ -35,6 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +73,8 @@ import com.tulibun.app.ui.theme.ScreenBottom
 import com.tulibun.app.ui.theme.ScreenMiddle
 import com.tulibun.app.ui.theme.ScreenTop
 import com.tulibun.app.ui.theme.SoftPinkTint
+import com.tulibun.app.ui.theme.NavigationGlyphSize
+import com.tulibun.app.ui.theme.NavigationTouchSize
 import com.tulibun.app.util.formatDayMonth
 import com.tulibun.app.util.formatMoney
 import java.time.Instant
@@ -140,8 +147,27 @@ fun HistoryScreen(
 @Composable
 private fun HistoryHeader(month: java.time.YearMonth, onMonth: () -> Unit, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(42.dp).background(SoftPinkTint, RoundedCornerShape(15.dp)).border(1.5.dp, com.tulibun.app.ui.theme.SoftPink, RoundedCornerShape(15.dp)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val backDescription = stringResource(R.string.navigate_back)
+            Box(
+                Modifier.size(NavigationTouchSize).clip(CircleShape).background(SoftPinkTint)
+                    .border(1.5.dp, com.tulibun.app.ui.theme.SoftPink, CircleShape)
+                    .clickable(onClick = onBack).semantics { contentDescription = backDescription },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(NavigationGlyphSize)) {
+                    val s = size.minDimension
+                    val arrow = Path().apply {
+                        moveTo(s * .48f, s * .22f)
+                        lineTo(s * .2f, s * .5f)
+                        lineTo(s * .48f, s * .78f)
+                        moveTo(s * .22f, s * .5f)
+                        lineTo(s * .82f, s * .5f)
+                    }
+                    drawPath(arrow, DeepPinkDark, style = Stroke(s * .085f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+            Box(Modifier.size(42.dp).background(SoftPinkTint, RoundedCornerShape(15.dp)).border(1.5.dp, com.tulibun.app.ui.theme.SoftPink, RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
                 BunnyImage(BunnyExpression.HAPPY, Modifier.size(32.dp))
             }
             Text(stringResource(R.string.history_title), color = Ink, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold))

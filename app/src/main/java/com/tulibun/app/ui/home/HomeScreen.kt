@@ -138,8 +138,7 @@ fun HomeScreen(
     }
     if (showMonthPicker) {
         MonthPickerDialog(state.month, onDismiss = { showMonthPicker = false }, onSelect = {
-            val delta = it.monthValue - state.month.monthValue + (it.year - state.month.year) * 12
-            repeat(kotlin.math.abs(delta)) { if (delta < 0) viewModel.previousMonth() else viewModel.nextMonth() }
+            viewModel.setMonth(it)
             showMonthPicker = false
         })
     }
