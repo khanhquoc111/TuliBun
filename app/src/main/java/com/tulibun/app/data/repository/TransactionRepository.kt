@@ -30,6 +30,10 @@ class TransactionRepository(
         transactionDao.findById(id)?.toDomain()
     }
 
+    suspend fun hasInRange(start: Long, endExclusive: Long): Boolean = withContext(Dispatchers.IO) {
+        transactionDao.countInRange(start, endExclusive) > 0
+    }
+
     suspend fun add(transaction: Transaction): Long = withContext(Dispatchers.IO) {
         require(transaction.id == 0L) { "Giao dịch mới không được có ID" }
         requireActiveMatchingCategory(transaction)

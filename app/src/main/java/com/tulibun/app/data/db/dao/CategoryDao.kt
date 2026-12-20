@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
+    @Query("SELECT * FROM categories ORDER BY sortOrder, id")
+    suspend fun getAll(): List<CategoryEntity>
+
     @Query("SELECT * FROM categories WHERE (:includeArchived OR isArchived = 0) ORDER BY sortOrder, id")
     fun observeAll(includeArchived: Boolean = false): Flow<List<CategoryEntity>>
 

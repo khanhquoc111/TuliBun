@@ -18,12 +18,22 @@ class TulibunApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.reminderScheduler.createChannel()
         applicationScope.launch {
             try {
                 container.categoryRepository.seedDefaultsIfNeeded()
                 initialization.complete(Unit)
             } catch (error: Exception) {
                 initialization.completeExceptionally(error)
+            }
+        }
+        applicationScope.launch {
+            try {
+                container.reminderScheduler.ensureScheduled()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Settings can retry scheduling when the user opens it.
             }
         }
     }

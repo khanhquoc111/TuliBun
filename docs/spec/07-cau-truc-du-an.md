@@ -122,4 +122,4 @@ tulibun/                                  ← thư mục gốc repo
 Không thêm thư viện biểu đồ, thư viện tải ảnh hay thư viện mạng.
 
 ## 5. Quyền trong `AndroidManifest.xml`
-Chỉ khai báo `POST_NOTIFICATIONS`. **Không** khai báo `INTERNET`. Đặt `android:allowBackup="false"`, và chỉ `MainActivity` được `android:exported="true"` (xem `08` mục F, mẫu ở `09`). Sao lưu CSV dùng Storage Access Framework nên không cần quyền lưu trữ.
+Manifest của app chỉ khai báo `POST_NOTIFICATIONS`. **Không** khai báo `INTERNET`, và `INTERNET` không được xuất hiện trong manifest đã gộp. Các quyền thông thường do WorkManager tự thêm khi gộp manifest (`WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`) được chấp nhận. Đặt `android:allowBackup="false"`, và chỉ `MainActivity` được `android:exported="true"` (xem `08` mục F, mẫu ở `09`). Sao lưu CSV dùng Storage Access Framework nên không cần quyền lưu trữ.

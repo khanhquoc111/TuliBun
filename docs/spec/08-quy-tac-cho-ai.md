@@ -52,11 +52,15 @@ Nếu một yêu cầu của chủ dự án xung đột với quy tắc BẮT BU
 
 ## F. Quyền riêng tư và dữ liệu người dùng
 - **F1 (BẮT BUỘC)** App hoạt động hoàn toàn offline. **Không** khai báo quyền `INTERNET`, **không** thêm thư viện thống kê, báo lỗi từ xa, quảng cáo hay đo lường.
-- **F2 (BẮT BUỘC)** Chỉ khai báo quyền `POST_NOTIFICATIONS`. Muốn thêm quyền nào khác phải hỏi chủ dự án và nêu lý do.
+- **F2 (BẮT BUỘC)** Manifest **của app** (`app/src/main/AndroidManifest.xml`) chỉ khai báo quyền `POST_NOTIFICATIONS`. Muốn thêm quyền nào khác phải hỏi chủ dự án và nêu lý do.
+  - Ngoại lệ đã duyệt: thư viện WorkManager tự thêm các quyền thông thường khi gộp manifest: `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`. Không có quyền nào trong số này cho phép app truy cập mạng.
+  - Quyền `INTERNET` **tuyệt đối không được xuất hiện** trong manifest đã gộp (kiểm tra theo mục J). Nếu một thư viện kéo theo `INTERNET`, dừng lại và báo chủ dự án.
 - **F3 (MẶC ĐỊNH)** Đặt `android:allowBackup="false"` để dữ liệu tài chính không tự đẩy lên đám mây của Google; việc sao lưu do người dùng chủ động qua CSV (`05`). Nếu chủ dự án muốn sao lưu tự động thì đổi và loại trừ đúng phạm vi.
 - **F4 (BẮT BUỘC)** Không ghi (log) số tiền, ghi chú, tên danh mục hay bất kỳ dữ liệu giao dịch nào ra Logcat ở bản release. Log gỡ lỗi chỉ dùng trong bản debug và không chứa dữ liệu thật.
 - **F5 (BẮT BUỘC)** Thông báo nhắc nhở chỉ có nội dung chung chung, không hiển thị số tiền hay ghi chú trên màn hình khóa.
-- **F6 (BẮT BUỘC)** Chỉ `MainActivity` được `android:exported="true"`; mọi thành phần khác (nếu có) để `false`.
+- **F6 (BẮT BUỘC)** Trong manifest của app, chỉ `MainActivity` được `android:exported="true"`; mọi thành phần khác do app tự khai báo để `false`.
+  - Ngoại lệ đã duyệt: thành phần do WorkManager tự thêm khi gộp manifest, trong đó `SystemJobService` có `exported="true"` nhưng được bảo vệ bằng quyền hệ thống `BIND_JOB_SERVICE` nên chỉ hệ thống gọi được.
+  - App không được tự khai báo thêm thành phần exported nào khác.
 - **F7 (MẶC ĐỊNH)** Dùng tính năng chọn file của hệ thống (Storage Access Framework) cho xuất và nhập CSV; không xin quyền đọc toàn bộ bộ nhớ.
 
 ## G. Bảo vệ dữ liệu tài chính
@@ -89,7 +93,7 @@ AI phải tự kiểm tra các mục sau và báo kết quả từng mục:
 3. Không có chuỗi, màu, số đo gõ cứng ngoài `strings.xml` và `ui/theme/`.
 4. Không có bí mật hay dữ liệu thật trong mã nguồn: tìm các từ khóa `password`, `secret`, `token`, `api_key`, `keystore`, đường dẫn máy cá nhân (`/Users/`, `C:\`).
 5. `git status` không có file thuộc nhóm C1.
-6. Manifest đúng F2, F3, F6.
+6. Manifest đúng F2, F3, F6. Mở tab *Merged Manifest* trong Android Studio (hoặc chạy `aapt2 dump permissions` trên file APK) và báo chủ dự án: danh sách đầy đủ quyền, danh sách thành phần `exported="true"`, và xác nhận **không có** `INTERNET`.
 7. Danh sách file đã tạo / sửa và cách chạy thử để chủ dự án kiểm tra.
 
 ## K. Khi lỡ làm lộ bí mật hoặc commit nhầm file nhạy cảm

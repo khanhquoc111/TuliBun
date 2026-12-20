@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.tulibun.app.data.db.TulibunDatabase
 import com.tulibun.app.data.prefs.SettingsStore
 import com.tulibun.app.data.repository.BudgetRepository
+import com.tulibun.app.data.repository.BackupRepository
 import com.tulibun.app.data.repository.CategoryRepository
 import com.tulibun.app.data.repository.TransactionRepository
 
@@ -22,4 +23,7 @@ class AppContainer(context: Context) {
     val categoryRepository = CategoryRepository(database.categoryDao(), settingsStore)
     val transactionRepository = TransactionRepository(database.transactionDao(), database.categoryDao())
     val budgetRepository = BudgetRepository(database.budgetDao(), settingsStore)
+    val backupRepository = BackupRepository(database, appContext.contentResolver)
+    val reminderScheduler = com.tulibun.app.reminder.ReminderScheduler(appContext, settingsStore)
+
 }

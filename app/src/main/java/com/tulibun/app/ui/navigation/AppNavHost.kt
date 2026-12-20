@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -31,6 +32,8 @@ import com.tulibun.app.ui.history.HistoryViewModelFactory
 import com.tulibun.app.ui.home.HomeScreen
 import com.tulibun.app.ui.home.HomeViewModelFactory
 import com.tulibun.app.ui.settings.SettingsScreen
+import com.tulibun.app.ui.settings.CategoryManageScreen
+import com.tulibun.app.ui.settings.SettingsViewModelFactory
 import com.tulibun.app.ui.stats.StatsScreen
 import com.tulibun.app.ui.stats.StatsViewModelFactory
 import com.tulibun.app.ui.theme.ScreenMiddle
@@ -40,21 +43,31 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 
 @Composable
-fun AppNavHost() {
+fun AppNavHost(openAddRequest: Int = 0) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val app = context.applicationContext as TulibunApp
     val container = app.container
     val viewedMonth: ViewedMonth = viewModel()
+    val settingsFactory = SettingsViewModelFactory(container.settingsStore, container.categoryRepository, container.backupRepository, container.reminderScheduler)
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: Routes.HOME
+    LaunchedEffect(openAddRequest) {
+        if (openAddRequest > 0 && navController.currentDestination?.route?.startsWith(Routes.ADD_TRANSACTION) != true) {
+            navController.navigate(Routes.ADD_TRANSACTION) { launchSingleTop = true }
+        }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             BottomNavBar(
-                selectedRoute = if (currentRoute.startsWith(Routes.ADD_TRANSACTION) || currentRoute == Routes.HISTORY) Routes.HOME else currentRoute,
+                selectedRoute = when {
+                    currentRoute.startsWith(Routes.ADD_TRANSACTION) || currentRoute == Routes.HISTORY -> Routes.HOME
+                    currentRoute == Routes.CATEGORIES -> Routes.SETTINGS
+                    else -> currentRoute
+                },
                 onNavigate = navController::navigateToTab,
                 onAdd = { navController.navigate(Routes.ADD_TRANSACTION) { launchSingleTop = true } },
             )
@@ -115,7 +128,12 @@ fun AppNavHost() {
             composable(Routes.BUDGET) {
                 BudgetScreen(BudgetViewModelFactory(container.budgetRepository, container.transactionRepository, container.categoryRepository, viewedMonth))
             }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(settingsFactory) { navController.navigate(Routes.CATEGORIES) { launchSingleTop = true } }
+            }
+            composable(Routes.CATEGORIES) {
+                CategoryManageScreen(settingsFactory, onBack = { navController.popBackStack() })
+            }
         }
     }
 }

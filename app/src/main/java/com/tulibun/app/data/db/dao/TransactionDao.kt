@@ -11,6 +11,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransactionDao {
+    @Query("SELECT * FROM transactions")
+    suspend fun getAll(): List<TransactionEntity>
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE occurredAt >= :startInclusive AND occurredAt < :endExclusive")
+    suspend fun countInRange(startInclusive: Long, endExclusive: Long): Int
+
     @Query("SELECT * FROM transactions ORDER BY occurredAt DESC, id DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
