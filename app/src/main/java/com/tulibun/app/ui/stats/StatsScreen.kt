@@ -28,6 +28,7 @@ import com.tulibun.app.R
 import com.tulibun.app.domain.MonthStats
 import com.tulibun.app.domain.roundedThousands
 import com.tulibun.app.ui.components.AnalysisCard
+import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.ui.components.AnalysisCategoryIcon
 import com.tulibun.app.ui.components.AnalysisScreen
 import com.tulibun.app.ui.components.AnalysisTrackBar
@@ -55,6 +56,10 @@ import com.tulibun.app.util.formatMoney
 fun StatsScreen(factory: StatsViewModelFactory) {
     val model: StatsViewModel = viewModel(factory = factory)
     val state by model.uiState.collectAsStateWithLifecycle()
+    if (state.loadError) {
+        LoadError(model::retryLoad)
+        return
+    }
     AnalysisScreen(stringResource(R.string.tab_stats), state.month, model::selectMonth) {
         val stats = state.stats
         if (stats != null) {

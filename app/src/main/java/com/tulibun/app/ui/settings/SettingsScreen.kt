@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tulibun.app.BuildConfig
 import com.tulibun.app.R
+import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.ui.components.BunnyExpression
 import com.tulibun.app.ui.components.BunnyImage
 import com.tulibun.app.ui.components.TulibunHeader
@@ -82,6 +83,10 @@ import java.util.Locale
 fun SettingsScreen(factory: SettingsViewModelFactory, onCategories: () -> Unit) {
     val model: SettingsViewModel = viewModel(factory = factory)
     val state by model.uiState.collectAsStateWithLifecycle()
+    if (state.loadError) {
+        LoadError(model::retryLoad)
+        return
+    }
     val context = LocalContext.current
     fun allowed(): Boolean = context.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled() &&
         (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)

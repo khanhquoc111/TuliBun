@@ -28,6 +28,7 @@ data class AddTransactionUiState(
     val date: LocalDate = LocalDate.now(),
     val editing: Transaction? = null,
     val loading: Boolean = true,
+    val loadError: Boolean = false,
 )
 
 sealed interface SaveTransactionResult {
@@ -38,16 +39,23 @@ sealed interface SaveTransactionResult {
 
 class AddTransactionViewModel(
     private val repository: TransactionRepository,
-    categoryRepository: CategoryRepository,
+    private val categoryRepository: CategoryRepository,
     private val transactionId: Long?,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddTransactionUiState())
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
     init {
+        load()
+    }
+
+    fun load() {
+        _uiState.value = AddTransactionUiState()
         viewModelScope.launch {
-            val allCategories = categoryRepository.observeCategories(includeArchived = transactionId != null).first { it.isNotEmpty() }
+          try {
+            val allCategories = categoryRepository.observeCategories(includeArchived = transactionId != null).first()
             val existing = transactionId?.let { repository.findById(it) }
+            check(transactionId == null || existing != null)
             _uiState.value = if (existing == null) {
                 val first = allCategories.firstOrNull { it.type == TransactionType.EXPENSE }
                 AddTransactionUiState(categories = allCategories, selectedCategoryId = first?.id, loading = false)
@@ -64,6 +72,11 @@ class AddTransactionViewModel(
                     loading = false,
                 )
             }
+          } catch (cancelled: CancellationException) {
+            throw cancelled
+          } catch (_: Exception) {
+            _uiState.value = AddTransactionUiState(loading = false, loadError = true)
+          }
         }
     }
 

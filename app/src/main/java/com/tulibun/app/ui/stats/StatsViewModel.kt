@@ -10,6 +10,7 @@ import com.tulibun.app.domain.calculateMonthStats
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.TransactionType
 import com.tulibun.app.ui.navigation.ViewedMonth
+import com.tulibun.app.ui.LoadController
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,6 +25,7 @@ data class StatsUiState(
     val previousExpense: Long = 0,
     val categories: List<Category> = emptyList(),
     val expenseCategoryCount: Int = 0,
+    val loadError: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,7 +35,10 @@ class StatsViewModel(
     private val viewedMonth: ViewedMonth,
 ) : ViewModel() {
     private val zone = ZoneId.systemDefault()
-    val uiState = viewedMonth.month.flatMapLatest { month ->
+    private val loader = LoadController()
+    fun retryLoad() = loader.retry()
+    val uiState = loader.observe({ StatsUiState(loadError = true) }) {
+      viewedMonth.month.flatMapLatest { month ->
         combine(
             transactions.observeMonth(month, zone),
             transactions.observeMonth(month.minusMonths(1), zone),
@@ -49,6 +54,7 @@ class StatsViewModel(
                 expenseCategoryCount = current.filter { it.type == TransactionType.EXPENSE }.map { it.categoryId }.distinct().size,
             )
         }
+      }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 
     fun selectMonth(month: YearMonth) = viewedMonth.select(month)

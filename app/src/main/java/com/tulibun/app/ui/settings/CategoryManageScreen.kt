@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tulibun.app.R
+import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.TransactionType
 import com.tulibun.app.ui.components.AnalysisCategoryIcon
@@ -83,6 +84,10 @@ fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) 
     var adding by remember { mutableStateOf(false) }
     val backLabel = stringResource(R.string.navigate_back)
     BackHandler(onBack = onBack)
+    if (state.loadError) {
+        LoadError(model::retryLoad)
+        return
+    }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(ScreenTop, ScreenMiddle, ScreenBottom)))) {
         Column(Modifier.fillMaxSize().padding(SettingsSize.screenPadding), verticalArrangement = Arrangement.spacedBy(SettingsSize.sectionGap)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SettingsSize.smallGap)) {

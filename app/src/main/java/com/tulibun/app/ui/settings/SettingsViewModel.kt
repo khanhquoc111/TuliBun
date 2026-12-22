@@ -12,6 +12,7 @@ import com.tulibun.app.data.repository.BackupRepository
 import com.tulibun.app.data.repository.CategoryRepository
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.reminder.ReminderScheduler
+import com.tulibun.app.ui.LoadController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,6 +27,7 @@ data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val categories: List<Category> = emptyList(),
     val actions: SettingsActions = SettingsActions(),
+    val loadError: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -36,8 +38,12 @@ class SettingsViewModel(
 ) : ViewModel() {
     private val actions = MutableStateFlow(SettingsActions())
     private var noticeId = 0L
-    val uiState = combine(settings.settings, categories.observeCategories(), actions) { prefs, items, events ->
-        SettingsUiState(prefs, items, events)
+    private val loader = LoadController()
+    fun retryLoad() = loader.retry()
+    val uiState = loader.observe({ SettingsUiState(loadError = true) }) {
+        combine(settings.settings, categories.observeCategories(), actions) { prefs, items, events ->
+            SettingsUiState(prefs, items, events)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun notify(text: Int, vararg args: Any, openSettings: Boolean = false) {

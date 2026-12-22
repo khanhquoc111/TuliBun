@@ -7,6 +7,10 @@ import com.tulibun.app.ui.theme.Cream
 import com.tulibun.app.ui.theme.LeafGreenTint
 import com.tulibun.app.ui.theme.LavenderTint
 import com.tulibun.app.ui.theme.SoftPinkTint
+import com.tulibun.app.ui.theme.CategoryCreamChart
+import com.tulibun.app.ui.theme.CategoryGreenChart
+import com.tulibun.app.ui.theme.CategoryLavenderChart
+import com.tulibun.app.ui.theme.CategoryPinkChart
 
 fun categoryIconResource(category: Category): Int = when (category.iconKey) {
     "food" -> R.drawable.ic_cat_food
@@ -32,8 +36,8 @@ fun categoryBackground(colorKey: String): Color = when (colorKey) {
 }
 
 fun categoryChartColor(colorKey: String): Color = when (colorKey) {
-    "cream" -> Color(0xFFE6B850)
-    "green" -> Color(0xFF9FD19B)
-    "lavender" -> Color(0xFFC7AFE9)
-    else -> Color(0xFFEC83A4)
+    "cream" -> CategoryCreamChart
+    "green" -> CategoryGreenChart
+    "lavender" -> CategoryLavenderChart
+    else -> CategoryPinkChart
 }

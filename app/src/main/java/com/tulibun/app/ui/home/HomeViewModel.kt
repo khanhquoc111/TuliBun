@@ -12,6 +12,7 @@ import com.tulibun.app.domain.model.Budget
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.Transaction
 import com.tulibun.app.ui.navigation.ViewedMonth
+import com.tulibun.app.ui.LoadController
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +29,7 @@ data class HomeUiState(
     val stats: MonthStats? = null,
     val totalBudget: Budget? = null,
     val loading: Boolean = true,
+    val loadError: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,7 +40,10 @@ class HomeViewModel(
     private val viewedMonth: ViewedMonth,
 ) : ViewModel() {
     private val zone = ZoneId.systemDefault()
-    val uiState = viewedMonth.month.flatMapLatest { month ->
+    private val loader = LoadController()
+    fun retryLoad() = loader.retry()
+    val uiState = loader.observe({ HomeUiState(loading = false, loadError = true) }) {
+      viewedMonth.month.flatMapLatest { month ->
       combine(transactions.observeMonth(month, zone), budgets.observeForMonth(month), categories.observeCategories(includeArchived = true)) { items, budgetItems, categoryItems ->
         HomeUiState(
             month = month,
@@ -48,6 +53,7 @@ class HomeViewModel(
             totalBudget = budgetItems.firstOrNull { it.categoryId == null },
             loading = false,
         )
+      }
       }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

@@ -12,6 +12,7 @@ import com.tulibun.app.domain.BudgetUsage
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.TransactionType
 import com.tulibun.app.ui.navigation.ViewedMonth
+import com.tulibun.app.ui.LoadController
 import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
@@ -33,6 +34,7 @@ data class BudgetUiState(
     val categoryBudgets: List<CategoryBudgetUi> = emptyList(),
     val availableCategories: List<Category> = emptyList(),
     val loading: Boolean = true,
+    val loadError: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,8 +51,11 @@ class BudgetViewModel(
     val error = _error.asStateFlow()
     private val _busy = MutableStateFlow(false)
     val busy = _busy.asStateFlow()
+    private val loader = LoadController()
+    fun retryLoad() = loader.retry()
 
-    val uiState = viewedMonth.month.flatMapLatest { month ->
+    val uiState = loader.observe({ BudgetUiState(loading = false, loadError = true) }) {
+      viewedMonth.month.flatMapLatest { month ->
         combine(
             transactions.observeMonth(month, zone),
             budgets.observeForMonth(month),
@@ -81,6 +86,7 @@ class BudgetViewModel(
                 loading = opened != month,
             )
         }
+      }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BudgetUiState())
 
     fun openMonth(month: YearMonth) {

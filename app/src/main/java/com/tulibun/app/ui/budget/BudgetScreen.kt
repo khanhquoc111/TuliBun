@@ -42,6 +42,7 @@ import com.tulibun.app.domain.TulipStage
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.tulipStage
 import com.tulibun.app.ui.components.AnalysisCard
+import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.ui.components.AnalysisCategoryIcon
 import com.tulibun.app.ui.components.AnalysisScreen
 import com.tulibun.app.ui.components.AnalysisTrackBar
@@ -70,6 +71,10 @@ fun BudgetScreen(factory: BudgetViewModelFactory) {
     val busy by model.busy.collectAsStateWithLifecycle()
     var editor by remember(month) { mutableStateOf<BudgetEditor?>(null) }
     LaunchedEffect(month) { model.openMonth(month) }
+    if (state.loadError) {
+        LoadError(model::retryLoad)
+        return
+    }
     AnalysisScreen(stringResource(R.string.tab_budget), month, model::selectMonth) {
         if (!state.loading && state.month == month) {
             Column(

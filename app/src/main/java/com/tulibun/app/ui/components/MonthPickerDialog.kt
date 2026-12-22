@@ -24,9 +24,9 @@ fun MonthPickerDialog(month: YearMonth, onDismiss: () -> Unit, onSelect: (YearMo
         title = { Text(stringResource(R.string.month_picker_title)) },
         text = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                IconButton(onClick = { selected = selected.minusMonths(1) }) { Text("‹", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium) }
+                IconButton(onClick = { selected = selected.minusMonths(1) }) { Text(stringResource(R.string.settings_back_arrow), style = androidx.compose.material3.MaterialTheme.typography.headlineMedium) }
                 Text(stringResource(R.string.month_year_label, selected.monthValue, selected.year), style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
-                IconButton(onClick = { selected = selected.plusMonths(1) }) { Text("›", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium) }
+                IconButton(onClick = { selected = selected.plusMonths(1) }) { Text(stringResource(R.string.forward_arrow), style = androidx.compose.material3.MaterialTheme.typography.headlineMedium) }
             }
         },
         confirmButton = { TextButton(onClick = { onSelect(selected) }) { Text(stringResource(R.string.month_picker_done)) } },

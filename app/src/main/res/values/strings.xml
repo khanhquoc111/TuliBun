@@ -164,4 +164,14 @@
     <string name="action_edit">Sửa</string>
     <string name="settings_chevron">›</string>
     <string name="settings_back_arrow">‹</string>
+    <string name="load_error">Không tải được dữ liệu. Vui lòng thử lại.</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="forward_arrow">›</string>
+    <string name="add_save_label">✓\u0020\u0020Lưu</string>
+    <string name="add_date_glyph">▢</string>
+    <string name="add_note_glyph">✎</string>
+    <string name="home_empty_add_label">+\u0020\u0020Thêm giao dịch</string>
+    <string name="expense_arrow">↑</string>
+    <string name="income_arrow">↓</string>
+    <string name="delete_key_glyph">⌫</string>
 </resources>

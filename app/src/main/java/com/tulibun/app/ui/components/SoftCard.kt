@@ -6,23 +6,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
 import com.tulibun.app.ui.theme.Border
-import com.tulibun.app.ui.theme.CardShape
 import com.tulibun.app.ui.theme.CardShadow
+import com.tulibun.app.ui.theme.CardShape
+import com.tulibun.app.ui.theme.Dimensions
 import com.tulibun.app.ui.theme.MilkWhite
 
 @Composable
 fun SoftCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        modifier = modifier.shadow(6.dp, CardShape, ambientColor = CardShadow, spotColor = CardShadow),
+        modifier = modifier.shadow(Dimensions.dp6, CardShape, ambientColor = CardShadow, spotColor = CardShadow),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MilkWhite),
-        border = BorderStroke(1.5.dp, Border),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(Dimensions.dp1_5, Border),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dimensions.dp0),
     ) {
-        androidx.compose.foundation.layout.Column(Modifier.padding(16.dp), content = content)
+        androidx.compose.foundation.layout.Column(Modifier.padding(Dimensions.dp16), content = content)
     }
 }

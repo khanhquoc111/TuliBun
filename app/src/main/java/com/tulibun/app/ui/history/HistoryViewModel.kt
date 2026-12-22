@@ -8,6 +8,7 @@ import com.tulibun.app.data.repository.TransactionRepository
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.Transaction
 import com.tulibun.app.ui.navigation.ViewedMonth
+import com.tulibun.app.ui.LoadController
 import java.text.Normalizer
 import java.time.YearMonth
 import java.time.ZoneId
@@ -25,6 +26,7 @@ data class HistoryUiState(
     val query: String = "",
     val selectedCategoryId: Long? = null,
     val loading: Boolean = true,
+    val loadError: Boolean = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -35,7 +37,10 @@ class HistoryViewModel(
 ) : ViewModel() {
     private val query = MutableStateFlow("")
     private val categoryId = MutableStateFlow<Long?>(null)
-    val uiState = viewedMonth.month.flatMapLatest { selectedMonth ->
+    private val loader = LoadController()
+    fun retryLoad() = loader.retry()
+    val uiState = loader.observe({ HistoryUiState(loading = false, loadError = true) }) {
+      viewedMonth.month.flatMapLatest { selectedMonth ->
       combine(repository.observeMonth(selectedMonth, ZoneId.systemDefault()), categoryRepository.observeCategories(includeArchived = true), query, categoryId) { items, categories, text, selectedId ->
         val normalizedQuery = normalizeHistoryQuery(text)
         val categoryNames = categories.associate { it.id to it.name }
@@ -45,6 +50,7 @@ class HistoryViewModel(
                     normalizeHistoryQuery(categoryNames[item.categoryId].orEmpty()).contains(normalizedQuery))
         }
         HistoryUiState(selectedMonth, filtered, categories, text, selectedId, loading = false)
+      }
       }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 
