@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,38 +46,37 @@ private enum class NavIcon { HOME, STATS, BUDGET, SETTINGS }
 @Composable
 fun BottomNavBar(selectedRoute: String, onNavigate: (String) -> Unit, onAdd: () -> Unit) {
     val addDescription = stringResource(R.string.nav_add_content_description)
-    Box(Modifier.fillMaxWidth().height(70.dp)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .shadow(8.dp, BottomBarShape)
-                .background(PureWhite, BottomBarShape)
-                .border(1.5.dp, Border, BottomBarShape),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NavItem(R.string.tab_home, NavIcon.HOME, selectedRoute == Routes.HOME, Modifier.weight(1f)) { onNavigate(Routes.HOME) }
-            NavItem(R.string.tab_stats, NavIcon.STATS, selectedRoute == Routes.STATS, Modifier.weight(1f)) { onNavigate(Routes.STATS) }
-            Spacer(Modifier.width(68.dp))
-            NavItem(R.string.tab_budget, NavIcon.BUDGET, selectedRoute == Routes.BUDGET, Modifier.weight(1f)) { onNavigate(Routes.BUDGET) }
-            NavItem(R.string.tab_settings, NavIcon.SETTINGS, selectedRoute == Routes.SETTINGS, Modifier.weight(1f)) { onNavigate(Routes.SETTINGS) }
-        }
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = (-16).dp)
-                .size(56.dp)
-                .shadow(8.dp, CircleShape)
-                .background(DeepPink, CircleShape)
-                .border(4.dp, ScreenMiddle, CircleShape)
-                .clickable(onClick = onAdd)
-                .semantics { contentDescription = addDescription },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(Modifier.size(24.dp)) {
-                val s = size.minDimension
-                drawLine(PureWhite, Offset(s * .5f, s * .16f), Offset(s * .5f, s * .84f), 2.5.dp.toPx(), cap = StrokeCap.Round)
-                drawLine(PureWhite, Offset(s * .16f, s * .5f), Offset(s * .84f, s * .5f), 2.5.dp.toPx(), cap = StrokeCap.Round)
+    Box(
+        Modifier.fillMaxWidth()
+            .shadow(8.dp, BottomBarShape, clip = false)
+            .background(PureWhite, BottomBarShape),
+    ) {
+        Box(Modifier.matchParentSize().border(1.5.dp, Border, BottomBarShape))
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().height(70.dp)) {
+            Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
+                NavItem(R.string.tab_home, NavIcon.HOME, selectedRoute == Routes.HOME, Modifier.weight(1f)) { onNavigate(Routes.HOME) }
+                NavItem(R.string.tab_stats, NavIcon.STATS, selectedRoute == Routes.STATS, Modifier.weight(1f)) { onNavigate(Routes.STATS) }
+                Spacer(Modifier.width(68.dp))
+                NavItem(R.string.tab_budget, NavIcon.BUDGET, selectedRoute == Routes.BUDGET, Modifier.weight(1f)) { onNavigate(Routes.BUDGET) }
+                NavItem(R.string.tab_settings, NavIcon.SETTINGS, selectedRoute == Routes.SETTINGS, Modifier.weight(1f)) { onNavigate(Routes.SETTINGS) }
+            }
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = (-16).dp)
+                    .size(56.dp)
+                    .shadow(8.dp, CircleShape)
+                    .background(DeepPink, CircleShape)
+                    .border(4.dp, ScreenMiddle, CircleShape)
+                    .clickable(onClick = onAdd)
+                    .semantics { contentDescription = addDescription },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(24.dp)) {
+                    val s = size.minDimension
+                    drawLine(PureWhite, Offset(s * .5f, s * .16f), Offset(s * .5f, s * .84f), 2.5.dp.toPx(), cap = StrokeCap.Round)
+                    drawLine(PureWhite, Offset(s * .16f, s * .5f), Offset(s * .84f, s * .5f), 2.5.dp.toPx(), cap = StrokeCap.Round)
+                }
             }
         }
     }

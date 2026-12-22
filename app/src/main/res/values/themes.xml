@@ -1,7 +1,10 @@
 <resources>
-    <style name="Theme.Tulibun" parent="android:style/Theme.Material.Light.NoActionBar">
+    <color name="splash_background">#FFF9F2</color>
+    <style name="Theme.Tulibun.Base" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
+    <style name="Theme.Tulibun" parent="Theme.Tulibun.Base" />
 </resources>

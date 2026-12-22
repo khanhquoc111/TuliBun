@@ -1,6 +1,7 @@
 package com.tulibun.app.ui.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -36,7 +37,7 @@ import com.tulibun.app.ui.settings.CategoryManageScreen
 import com.tulibun.app.ui.settings.SettingsViewModelFactory
 import com.tulibun.app.ui.stats.StatsScreen
 import com.tulibun.app.ui.stats.StatsViewModelFactory
-import com.tulibun.app.ui.theme.ScreenMiddle
+import com.tulibun.app.ui.theme.ScreenTop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -60,6 +61,7 @@ fun AppNavHost(openAddRequest: Int = 0) {
     }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             BottomNavBar(
@@ -72,7 +74,7 @@ fun AppNavHost(openAddRequest: Int = 0) {
                 onAdd = { navController.navigate(Routes.ADD_TRANSACTION) { launchSingleTop = true } },
             )
         },
-        containerColor = ScreenMiddle,
+        containerColor = ScreenTop,
     ) { padding ->
         NavHost(navController = navController, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
             composable(Routes.HOME) {
