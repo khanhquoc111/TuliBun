@@ -27,6 +27,7 @@ keystore.properties
 google-services.json
 
 # === Sản phẩm build ===
+/app/release/
 *.apk
 *.aab
 *.ap_

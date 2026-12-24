@@ -13,6 +13,8 @@ val keystoreProperties = Properties().apply {
         keystorePropertiesFile.inputStream().use { load(it) }
     }
 }
+val releaseKeystoreFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+val hasReleaseKeystore = keystorePropertiesFile.isFile && releaseKeystoreFile?.isFile == true
 
 android {
     namespace = "com.tulibun.app"
@@ -32,9 +34,9 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.isFile) {
+        if (hasReleaseKeystore) {
             create("release") {
-                storeFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+                storeFile = releaseKeystoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -45,8 +47,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            isDebuggable = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (keystorePropertiesFile.isFile) {
+            if (hasReleaseKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
