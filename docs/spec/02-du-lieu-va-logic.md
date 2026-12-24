@@ -9,7 +9,7 @@ Số tiền lưu `Long` (VNĐ nguyên). Thời gian lưu `Long` (epoch millis) t
 | id | Long, PK tự tăng | |
 | name | String | "Ăn uống"… |
 | iconKey | String | khóa icon, ví dụ `food` |
-| colorKey | String | `pink` / `green` / `lavender` / `cream` |
+| colorKey | String | khóa màu trong bảng màu danh mục (tối thiểu 20 màu, xem `01` mục 1); duy nhất giữa các danh mục đang hiển thị |
 | type | String | `EXPENSE` hoặc `INCOME` |
 | sortOrder | Int | thứ tự hiển thị |
 | isArchived | Boolean | ẩn thay vì xóa để giữ lịch sử |
@@ -43,6 +43,8 @@ Cài đặt (DataStore): `reminderEnabled` (mặc định bật), `reminderTime`
 Chi tiêu: Ăn uống, Cà phê, Di chuyển, Mua sắm, Hóa đơn, Sức khỏe, Giải trí, Tiết kiệm (8 ô trong thiết kế) rồi Giáo dục, Quà tặng, Nhà cửa (cuộn thêm). Thu nhập: Lương, Quà tặng, Khác (dùng icon salary, gift, và icon chung).
 
 Icon theo khóa: `food, coffee, transport, shopping, bills, health, entertainment, education, gift, home, salary, savings` (12 icon của style board).
+
+Màu: mỗi trong 14 danh mục mặc định có **một màu riêng, không cái nào trùng**. Bảng gán chính thức nằm trong `data/seed/DefaultCategories.kt`. Gán ban đầu (theo sắc): Ăn uống cam đào; Cà phê nâu be; Di chuyển xanh dương; Mua sắm hồng; Hóa đơn xanh lá; Sức khỏe đỏ san hô; Giải trí tím lavender; Tiết kiệm vàng; Giáo dục xanh ngọc; Quà tặng (chi) hồng tím; Nhà cửa xanh rêu; Lương xanh da trời nhạt; Quà tặng (thu) chàm; Khác xám xanh. Danh mục mặc định chỉ được tạo (seed) ở lần cài đầu.
 
 ## 3. Các phép tính (làm trong repository, kiểm thử bằng unit test)
 - **Tổng chi tháng**: tổng `amount` của giao dịch `EXPENSE` trong tháng.
@@ -84,8 +86,17 @@ Mã hóa UTF-8 có BOM (để Excel đọc đúng tiếng Việt), phân cách d
 Dòng đầu (header): `ngay,gio,loai,danh_muc,so_tien,ghi_chu`
 - `ngay`: `yyyy-MM-dd`, `gio`: `HH:mm`
 - `loai`: `chi` hoặc `thu`
-- `danh_muc`: tên danh mục (khi nhập, danh mục chưa có sẽ được tạo mới theo `loai`)
+- `danh_muc`: tên danh mục (khi nhập, danh mục chưa có sẽ được tạo mới theo `loai`, màu gán theo mục 7)
 - `so_tien`: số nguyên dương, không có dấu ngăn
 - File xuất tên `tulibun_backup_yyyyMMdd.csv`
 
 Khôi phục: bỏ qua dòng lỗi và đếm số dòng lỗi để báo; bỏ qua dòng trùng hoàn toàn (cùng ngày, giờ, loại, danh mục, số tiền, ghi chú) với dữ liệu đã có. Ngân sách không nằm trong CSV bản 1.0.
+
+## 7. Quy tắc màu danh mục
+- Không có hai danh mục **đang hiển thị** (`isArchived = false`), tính chung cả Chi tiêu và Thu nhập, cùng `colorKey`. Danh mục đã ẩn không giữ màu.
+- Hàm kiểm tra đặt trong `domain/` (thuần Kotlin, ví dụ `CategoryColorRules.kt`) kèm unit test; hàm trả về danh mục đang dùng màu đó (nếu có) để giao diện nêu đúng tên trong thông báo. Giao diện chỉ gọi lại, không tự kiểm tra.
+- **Thêm danh mục**: màu chọn sẵn là màu trống đầu tiên trong bảng. Hết màu trống thì thông báo "Đã dùng hết màu, hãy ẩn hoặc đổi màu một danh mục khác trước" và không cho tạo.
+- **Sửa danh mục**: chọn lại đúng màu hiện tại của chính nó thì hợp lệ; chọn màu của danh mục khác thì từ chối kèm thông báo nêu tên danh mục đó (xem `05`).
+- **Bỏ ẩn** danh mục (nếu có chức năng này): phải kiểm tra trùng màu lúc bỏ ẩn.
+- **Nhập CSV** tạo danh mục mới: gán màu trống đầu tiên; hết màu trống thì dừng và hỏi người dùng cách xử lý, không gán màu trùng.
+- Đổi màu danh mục chỉ là đổi chuỗi `colorKey`, không đổi cấu trúc bảng, nên không cần nâng version database hay `Migration`.

@@ -19,7 +19,9 @@ Mỗi dòng có icon trong ô bo tròn nền pastel (chuông hồng, tiền kem,
 **Quản lý danh mục** (chưa có trong ảnh, thêm một dòng vào nhóm "Tiện ích & Nhắc nhở"): "Danh mục" dòng phụ "Thêm, sửa, ẩn danh mục", mở một màn danh sách:
 - Hai tab nhỏ Chi tiêu / Thu nhập
 - Mỗi dòng: icon, tên, nút sửa; nút "+ Thêm danh mục" ở cuối
-- Hộp thêm/sửa: nhập tên, chọn 1 trong 12 icon, chọn 1 trong 4 màu pastel
+- Hộp thêm/sửa (dùng `TulibunDialog`, `TulibunTextField`): nhập tên, chọn 1 trong 12 icon, chọn màu từ bảng màu danh mục (tối thiểu 20 màu, `01` mục 1)
+- **Không được trùng màu** (quy tắc đầy đủ ở `02` mục 7): bộ chọn màu cho thấy màu nào đã được danh mục khác dùng (làm mờ hoặc gắn dấu nhỏ). Bấm vào màu đang bị dùng thì không chọn được và hiện thông báo nêu **tên** danh mục đang dùng, ví dụ: "Màu này đang dùng cho danh mục «Ăn uống». Hãy chọn màu khác." Nút Lưu cũng kiểm tra lại. Danh mục đang sửa chọn lại màu hiện tại của chính nó thì hợp lệ.
+- Thêm danh mục mới: màu chọn sẵn là màu trống đầu tiên; hết màu trống thì hiện "Đã dùng hết màu, hãy ẩn hoặc đổi màu một danh mục khác trước" và không cho tạo.
 - Danh mục đã có giao dịch thì chỉ cho **ẩn** (đánh dấu `isArchived`), không cho xóa thật
 
 ## 2. Sao lưu CSV
@@ -33,6 +35,7 @@ Mỗi dòng có icon trong ô bo tròn nền pastel (chuông hồng, tiền kem,
 - Đọc từng dòng, kiểm tra từng cột, bỏ dòng lỗi.
 - Hiện hộp xác nhận trước khi nhập: "Tìm thấy N giao dịch. Nhập vào Tulibun?" (kiểu gộp, không xóa dữ liệu hiện có).
 - Xong thì báo: "Đã nhập X giao dịch, bỏ qua Y dòng trùng, Z dòng lỗi".
+- Danh mục mới được tạo khi nhập sẽ gán màu trống đầu tiên (`02` mục 7); nếu hết màu trống thì dừng lại và hỏi người dùng cách xử lý, không gán màu trùng.
 
 ## 4. Nhắc nhở hằng ngày
 - Kênh thông báo `daily_reminder` ("Nhắc ghi chép hằng ngày"), độ quan trọng mặc định.

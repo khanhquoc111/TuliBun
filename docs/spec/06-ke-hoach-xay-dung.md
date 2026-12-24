@@ -104,6 +104,18 @@ Cài vào điện thoại: chép file APK vào máy, mở lên, cho phép "cài 
 Thực hiện giai đoạn 6 theo file 06: hoàn thiện, icon, kiểm tra các trạng thái, và hướng dẫn xuất APK release có ký.
 ```
 
+## Giai đoạn 7 — Tinh chỉnh giao diện (sau khi app đã chạy)
+Sau giai đoạn 5, app chạy được trên Android Studio. Các lỗi và cải tiến giao diện phát hiện khi chạy thử được giao cho AI theo từng vòng nhỏ, mỗi vòng một prompt. Spec được cập nhật ngay sau mỗi vòng để luôn khớp với mã nguồn.
+
+Cách chạy thử khi chưa xuất APK: chạy từ Android Studio (nút Run) trên máy ảo hoặc điện thoại qua USB. Bản debug trên điện thoại chỉ là bản thử, dữ liệu có thể xóa. Sau khi đổi dữ liệu mặc định (seed) như màu danh mục, hãy gỡ app hoặc xóa dữ liệu ứng dụng rồi chạy lại, nếu không dữ liệu cũ vẫn giữ giá trị cũ.
+
+Các vòng tinh chỉnh:
+1. **Điều hướng và icon**: nút quay lại ở Lịch sử; chuyển tab từ màn Thêm giao dịch sang mọi tab (kể cả Trang chủ); thanh điều hướng sát đáy; icon ứng dụng và splash nằm trong vùng an toàn. Xem `01` (mục 4, mục 5), `03`.
+2. **Ô nhập và dữ liệu**: ô nhập luôn có viền, hộp thoại dùng chung; bàn phím không đẩy thanh điều hướng; mỗi danh mục một màu riêng và Cài đặt chặn trùng màu; xóa giao dịch có xác nhận. Xem `01`, `02` mục 7, `03` mục 4, `04`, `05`.
+3. **Hiệu ứng thanh điều hướng**: viên thuốc hồng trượt, thỏ ló đầu, nút + nảy xoay. Xem `01` mục 4.1.
+
+Mẫu một prompt tinh chỉnh: (1) phạm vi, chỉ làm đúng các việc nêu; (2) các file spec cần đọc; (3) với mỗi việc: thực tế (cách tái hiện), mong muốn, nguyên nhân gợi ý (không coi là chắc chắn, phải đọc code và chạy thử để xác minh); (4) danh sách kiểm tra chạy thử; (5) ràng buộc (`08`, không commit, không thêm thư viện, không sửa `docs/`); (6) nội dung báo cáo cuối, gồm danh sách các câu trong spec đã lỗi thời để cập nhật.
+
 ## Quy trình git cho mỗi giai đoạn
 - **AI không tự commit và không tự push** (quy tắc D ở `08`): AI đề xuất danh sách file và tên commit, bạn tự chạy lệnh. Trước khi `git add` luôn chạy `git status`, không dùng `git add .` khi chưa xem.
 - Làm trên nhánh riêng (`stage-1-skeleton`, `stage-2-data`...) hoặc ít nhất commit riêng cho từng giai đoạn, ví dụ `feat: giai đoạn 2 - cơ sở dữ liệu Room và logic ngân sách`.

@@ -17,7 +17,7 @@ Từ trên xuống, theo ảnh thiết kế:
    - Vài đường kẻ ngang mờ làm nền, cột bo tròn đầu trên
    - Vẽ bằng `Canvas` hoặc `Box` có chiều cao tính theo tỉ lệ so với cột cao nhất
 3. **Thẻ "Danh mục chi nhiều nhất"**, góc phải "N danh mục" (N là số danh mục có chi, tối đa 5 dòng):
-   - Mỗi dòng: icon danh mục, tên, số tiền đậm và `%` bên phải, bên dưới là thanh tiến độ màu theo danh mục (độ dài theo % trên tổng chi)
+   - Mỗi dòng: icon danh mục, tên, số tiền đậm và `%` bên phải, bên dưới là thanh tiến độ màu tông đậm của danh mục (`01` mục 1) (độ dài theo % trên tổng chi)
    - Sắp theo số tiền giảm dần
 
 Trạng thái trống (tháng chưa có chi): thỏ cầm tulip nhỏ + "Chưa có dữ liệu để thống kê tháng này".
@@ -35,12 +35,13 @@ Từ trên xuống, theo ảnh thiết kế:
 2. **Mục "Ngân sách danh mục"**, góc phải "N danh mục": danh sách thẻ, mỗi thẻ:
    - Icon danh mục, tên, (nhãn "Sắp vượt" / "Đã vượt" nếu có), `%` bên phải
    - Dòng phụ `đã chi / hạn mức` ví dụ "820.000 ₫ / 900.000 ₫"
-   - Thanh tiến độ màu theo danh mục
+   - Thanh tiến độ màu tông đậm của danh mục (`01` mục 1)
    - Thẻ ở trạng thái Sắp vượt / Đã vượt: viền `deepPink`, hiện thỏ lo lắng / thỏ buồn nhỏ ở góc phải (xem bảng trạng thái ở `02`)
 3. Nút "+ Thêm ngân sách danh mục" cuối danh sách, mở hộp chọn danh mục (chỉ danh mục chưa có hạn mức) và nhập số tiền.
 
 Hành vi:
 - Bấm thẻ danh mục để sửa hoặc xóa hạn mức.
+- Các hộp thoại đặt hạn mức tổng và hạn mức danh mục dùng `TulibunDialog` và `TulibunTextField` (`01` mục 4): ô nhập tiền dùng bàn phím số và luôn có viền nhìn thấy; khi bàn phím mở thì cả hộp thoại, kể cả nút Hủy / Lưu, vẫn nhìn thấy.
 - Tổng ngân sách là hạn mức riêng người dùng nhập, **không** tự cộng từ các danh mục. Trong ảnh mẫu hai con số tình cờ bằng nhau (5.000.000 ₫), nhưng không bắt buộc, cứ để độc lập.
 - Chưa đặt ngân sách tổng: thẻ tổng hiện lời mời "Đặt ngân sách cho tháng này" với tulip nụ mờ.
 - Chi tiêu của danh mục vượt hạn mức thì thanh tiến độ đầy 100% và nhãn "Đã vượt", số `%` vẫn hiển thị thật (ví dụ 112%).

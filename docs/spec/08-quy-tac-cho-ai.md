@@ -66,7 +66,7 @@ Nếu một yêu cầu của chủ dự án xung đột với quy tắc BẮT BU
 ## G. Bảo vệ dữ liệu tài chính
 - **G1 (BẮT BUỘC)** Bật `exportSchema = true` cho Room và lưu thư mục `schemas/` vào repo.
 - **G2 (BẮT BUỘC)** **Cấm** `fallbackToDestructiveMigration()`. Khi đổi cấu trúc bảng phải viết `Migration` đầy đủ và có test, để cập nhật app không làm mất dữ liệu.
-- **G3 (BẮT BUỘC)** Mọi thao tác xóa hàng loạt (xóa tất cả giao dịch, xóa danh mục) phải có hộp xác nhận; xóa một giao dịch thì có hoàn tác (`03`).
+- **G3 (BẮT BUỘC)** Mọi thao tác xóa hàng loạt (xóa tất cả giao dịch, xóa danh mục) phải có hộp xác nhận; xóa một giao dịch cũng phải có hộp thoại xác nhận trước khi xóa, và sau khi xóa có snackbar hoàn tác (`03` mục 4).
 - **G4 (BẮT BUỘC)** Khôi phục CSV chỉ **thêm** dữ liệu, không xóa hay ghi đè dữ liệu đang có (`05`). Danh mục đã có giao dịch chỉ được ẩn, không xóa thật (`05`).
 - **G5 (BẮT BUỘC)** Số tiền luôn là `Long` (VNĐ nguyên). Không dùng `Float` hay `Double` cho tiền.
 - **G6 (BẮT BUỘC)** Mọi truy vấn Room dùng tham số (`@Query` với `:tham_số`, `@Insert`, `@Update`), không ghép chuỗi từ dữ liệu người dùng vào câu lệnh SQL.
@@ -85,6 +85,9 @@ Nếu một yêu cầu của chủ dự án xung đột với quy tắc BẮT BU
 - **I4 (MẶC ĐỊNH)** Không để lại code chết, đoạn bị comment, `TODO` không rõ việc. Nếu bắt buộc để lại `TODO` thì ghi rõ việc gì và vì sao.
 - **I5 (MẶC ĐỊNH)** Xử lý lỗi cho các thao tác có thể thất bại (đọc ghi file, nhập CSV sai định dạng): báo lỗi bằng thông báo dễ hiểu bằng tiếng Việt, không để app thoát đột ngột.
 - **I6 (MẶC ĐỊNH)** Thêm chú thích khi logic không hiển nhiên (ví dụ cách chia tuần), không chú thích điều đã rõ qua tên hàm.
+- **I7 (MẶC ĐỊNH)** Ô nhập văn bản và hộp thoại dùng component chung `TulibunTextField` / `TulibunDialog`, không tự dựng lại ở từng màn.
+- **I8 (MẶC ĐỊNH)** Chuyển động (animation) chỉ dùng API có sẵn của Compose, đặt hằng số chuyển động có tên ở một chỗ (`ui/theme/Motion.kt`), và tôn trọng cài đặt tắt hiệu ứng của hệ thống.
+- **I9 (BẮT BUỘC)** Màu danh mục lấy từ bảng màu chung (`01` mục 1); không mã cứng màu theo tên danh mục trong giao diện; không để hai danh mục đang hiển thị trùng màu (`02` mục 7).
 
 ## J. Kiểm tra trước khi báo "xong" một giai đoạn
 AI phải tự kiểm tra các mục sau và báo kết quả từng mục:

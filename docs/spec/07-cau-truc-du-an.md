@@ -34,10 +34,11 @@ tulibun/                                  ← thư mục gốc repo
 │       │   │   │   ├── BudgetStatus.kt           ← Ổn / Chú ý / Sắp vượt / Đã vượt
 │       │   │   │   ├── TulipStage.kt             ← tulip theo mức còn lại
 │       │   │   │   ├── WeekBuckets.kt            ← chia tuần trong tháng
-│       │   │   │   └── MonthStats.kt             ← tổng chi, so tháng trước, top danh mục
+│       │   │   │   ├── MonthStats.kt             ← tổng chi, so tháng trước, top danh mục
+│       │   │   │   └── CategoryColorRules.kt ← không cho trùng màu danh mục
 │       │   │   │
 │       │   │   ├── ui/
-│       │   │   │   ├── theme/                    ← Color.kt, Type.kt, Shape.kt, Theme.kt
+│       │   │   │   ├── theme/                    ← Color.kt, Type.kt, Shape.kt, Theme.kt, CategoryColors.kt, Motion.kt
 │       │   │   │   ├── components/               ← dùng chung từ hai màn trở lên
 │       │   │   │   │   ├── TulibunHeader.kt
 │       │   │   │   │   ├── MonthChip.kt
@@ -48,7 +49,10 @@ tulibun/                                  ← thư mục gốc repo
 │       │   │   │   │   ├── CategoryTile.kt
 │       │   │   │   │   ├── NumberPad.kt
 │       │   │   │   │   ├── BunnyImage.kt         ← chọn thỏ theo biểu cảm
-│       │   │   │   │   └── BottomNavBar.kt       ← 4 tab + nút +
+│       │   │   │   │   ├── BottomNavBar.kt       ← 4 tab + nút +, viên thuốc trượt, nút + nảy xoay
+│       │   │   │   │   ├── BunnyPeek.kt          ← thỏ ló đầu nhảy theo tab
+│       │   │   │   │   ├── TulibunTextField.kt   ← ô nhập luôn có viền
+│       │   │   │   │   └── TulibunDialog.kt      ← hộp thoại dùng chung
 │       │   │   │   ├── navigation/               ← Routes.kt, AppNavHost.kt
 │       │   │   │   ├── home/                     ← HomeScreen.kt, HomeViewModel.kt
 │       │   │   │   ├── addtransaction/           ← AddTransactionScreen.kt, AddTransactionViewModel.kt
@@ -88,6 +92,8 @@ tulibun/                                  ← thư mục gốc repo
 - **Mỗi màn hình một thư mục** trong `ui/`, gồm `Screen` (giao diện) và `ViewModel` (dữ liệu, trạng thái). Giao diện không gọi thẳng database, chỉ nói chuyện với ViewModel.
 - **`domain/` không import gì của Android**, test bằng JUnit thường rất nhanh. Các phép tính ở `02` đặt ở đây.
 - **`components/`** chỉ chứa thứ dùng từ hai màn trở lên; thứ chỉ một màn dùng thì để trong thư mục màn đó.
+- Ô nhập văn bản và hộp thoại luôn dùng `TulibunTextField` / `TulibunDialog`, không tự dựng lại ở từng màn.
+- Xử lý inset của bàn phím (`imePadding`) chỉ đặt ở vùng nội dung, không đặt ở `BottomNavBar` (`01` mục 4.1).
 - **Dòng phụ thuộc đi một chiều:** `ui` gọi `domain` và `data`; `data` không biết gì về `ui`.
 - Mỗi ViewModel phơi ra **một** `StateFlow<UiState>` (trạng thái màn hình), giao diện chỉ đọc và gửi sự kiện lên.
 - Chuỗi hiển thị nằm trong `strings.xml`; mã màu, cỡ chữ chỉ nằm trong `ui/theme/`.
@@ -108,6 +114,10 @@ tulibun/                                  ← thư mục gốc repo
 | `04` Thống kê, Ngân sách | `ui/stats/`, `ui/budget/` |
 | `05` Cài đặt, quản lý danh mục | `ui/settings/` |
 | `05` nhắc nhở hằng ngày | `reminder/` |
+| `01` bảng màu danh mục | `ui/theme/CategoryColors.kt` |
+| `01` ô nhập, hộp thoại dùng chung | `ui/components/TulibunTextField.kt`, `TulibunDialog.kt` |
+| `01` mục 4.1 chuyển động thanh điều hướng | `ui/components/BottomNavBar.kt`, `BunnyPeek.kt`, `ui/theme/Motion.kt` |
+| `02` mục 7 quy tắc màu danh mục | `domain/CategoryColorRules.kt` |
 | `08` quy tắc cho AI | áp dụng cho toàn bộ mã nguồn; tóm tắt ở `AGENTS.md` |
 | `09` mẫu cấu hình | `.gitignore`, `keystore.properties.example`, `app/build.gradle.kts`, `AndroidManifest.xml` |
 
