@@ -59,6 +59,7 @@ import com.tulibun.app.ui.components.MonthChip
 import com.tulibun.app.ui.components.MonthPickerDialog
 import com.tulibun.app.ui.components.SoftCard
 import com.tulibun.app.ui.components.TransactionRow
+import com.tulibun.app.ui.components.TulibunDialog
 import com.tulibun.app.ui.components.TulibunFilterChip
 import com.tulibun.app.ui.theme.Border
 import com.tulibun.app.ui.theme.DayRowBorder
@@ -98,6 +99,7 @@ fun HistoryScreen(
     }
     var showMonthPicker by remember { mutableStateOf(false) }
     var showCategoryFilter by remember { mutableStateOf(true) }
+    var pendingDelete by remember { mutableStateOf<Pair<Transaction, Category>?>(null) }
     val categories = androidx.compose.runtime.remember(state.categories) { state.categories.associateBy { it.id } }
     val expenseCategories = androidx.compose.runtime.remember(state.categories) {
         state.categories.filter { it.type == TransactionType.EXPENSE && !it.isArchived }
@@ -136,7 +138,7 @@ fun HistoryScreen(
             LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(Dimensions.dp10)) {
                 groups.forEach { (day, items) ->
                     item(key = day.toString()) {
-                        HistoryDayCard(day, items, categories, onEdit, onDelete)
+                        HistoryDayCard(day, items, categories, onEdit) { transaction, category -> pendingDelete = transaction to category }
                     }
                 }
                 item { Spacer(Modifier.height(Dimensions.dp2)) }
@@ -148,6 +150,21 @@ fun HistoryScreen(
             viewModel.setMonth(it)
             showMonthPicker = false
         })
+    }
+    pendingDelete?.let { (transaction, category) ->
+        TulibunDialog(
+            title = stringResource(R.string.transaction_delete_title),
+            confirmText = stringResource(R.string.action_delete),
+            destructive = true,
+            onDismissRequest = { pendingDelete = null },
+            onConfirm = {
+                pendingDelete = null
+                onDelete(transaction)
+            },
+        ) {
+            Text(stringResource(R.string.transaction_delete_details, category.name, formatMoney(transaction.amount)), color = Ink)
+            transaction.note?.takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.transaction_delete_note, it), color = InkSoft) }
+        }
     }
 }
 
@@ -235,7 +252,7 @@ private fun HistoryDayCard(
     transactions: List<Transaction>,
     categories: Map<Long, Category>,
     onEdit: (Long) -> Unit,
-    onDelete: (Transaction) -> Unit,
+    onDeleteRequest: (Transaction, Category) -> Unit,
 ) {
     val today = LocalDate.now()
     val yesterday = today.minusDays(1)
@@ -262,8 +279,8 @@ private fun HistoryDayCard(
                 val amountColor = if (transaction.type == TransactionType.EXPENSE) ExpenseText else IncomeText
                 val dismissState = rememberSwipeToDismissBoxState(confirmValueChange = { value ->
                     if (value == SwipeToDismissBoxValue.EndToStart) {
-                        onDelete(transaction)
-                        true
+                        onDeleteRequest(transaction, category)
+                        false
                     } else false
                 })
                 SwipeToDismissBox(

@@ -17,6 +17,8 @@ object SettingsSize {
     val icon = 38.dp
     val iconPadding = 9.dp
     val footerBunny = 76.dp
+    val colorSwatch = 40.dp
+    val swatchBorder = 1.5.dp
     val pillHorizontal = 12.dp
     val pillVertical = 4.dp
 }

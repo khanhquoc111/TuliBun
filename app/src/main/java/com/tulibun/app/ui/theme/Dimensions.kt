@@ -1,7 +1,8 @@
 package com.tulibun.app.ui.theme
 
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 
 object Dimensions {
     val dp0 = 0.dp
@@ -65,4 +66,15 @@ object Dimensions {
     val sp24 = 24.sp
     val sp32 = 32.sp
     val sp38 = 38.sp
+}
+
+object DialogSize {
+    val screenPadding = 16.dp
+    val horizontalPadding = 24.dp
+    val verticalPadding = 22.dp
+    val contentGap = 16.dp
+    val borderWidth = 1.5.dp
+    val maxWidth = 560.dp
+    val maxHeightFraction = .9f
+    val shape = RoundedCornerShape(28.dp)
 }

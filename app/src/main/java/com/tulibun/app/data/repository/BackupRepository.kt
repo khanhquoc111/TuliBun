@@ -10,6 +10,9 @@ import com.tulibun.app.data.csv.CsvTransaction
 import com.tulibun.app.data.db.TulibunDatabase
 import com.tulibun.app.data.db.entity.CategoryEntity
 import com.tulibun.app.data.db.entity.TransactionEntity
+import com.tulibun.app.domain.CategoryColorAssignment
+import com.tulibun.app.domain.NoAvailableCategoryColor
+import com.tulibun.app.domain.firstAvailableCategoryColor
 import java.io.IOException
 import java.io.InputStreamReader
 import java.nio.charset.CodingErrorAction
@@ -71,8 +74,11 @@ class BackupRepository(
                 }
                 val key = row.type.name to categoryNameKey(row.categoryName)
                 val category = byName[key] ?: run {
+                    val colorKey = firstAvailableCategoryColor(
+                        known.map { CategoryColorAssignment(it.id, it.name, it.colorKey, it.isArchived) },
+                    ) ?: throw NoAvailableCategoryColor()
                     val entity = CategoryEntity(
-                        name = row.categoryName, iconKey = "gift", colorKey = "pink", type = row.type.name,
+                        name = row.categoryName, iconKey = "gift", colorKey = colorKey, type = row.type.name,
                         sortOrder = (known.filter { it.type == row.type.name }.maxOfOrNull { it.sortOrder } ?: -1) + 1,
                     )
                     entity.copy(id = categories.insert(entity)).also {

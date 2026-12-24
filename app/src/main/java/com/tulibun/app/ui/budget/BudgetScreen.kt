@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +44,8 @@ import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.ui.components.AnalysisCategoryIcon
 import com.tulibun.app.ui.components.AnalysisScreen
 import com.tulibun.app.ui.components.AnalysisTrackBar
+import com.tulibun.app.ui.components.TulibunDialog
+import com.tulibun.app.ui.components.TulibunTextField
 import com.tulibun.app.ui.components.BunnyExpression
 import com.tulibun.app.ui.components.BunnyImage
 import com.tulibun.app.ui.components.categoryChartColor
@@ -219,25 +219,34 @@ private fun BudgetEditorDialog(
     var confirmDelete by remember(editor) { mutableStateOf(false) }
     val parsed = amount.toLongOrNull()?.takeIf { it > 0 }
     if (confirmDelete && editor.category != null) {
-        AlertDialog(
+        TulibunDialog(
             onDismissRequest = { if (!busy) confirmDelete = false },
-            title = { Text(stringResource(R.string.budget_delete_title)) },
-            text = { Column { Text(stringResource(R.string.budget_delete_body, editor.category.name)); if (error != null) Text(stringResource(error), color = DeepPinkDark) } },
-            confirmButton = { TextButton(onClick = { onDelete(editor.category.id) }, enabled = !busy) { Text(stringResource(R.string.action_delete)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }, enabled = !busy) { Text(stringResource(R.string.action_cancel)) } },
-        )
+            title = stringResource(R.string.budget_delete_title),
+            confirmText = stringResource(R.string.action_delete),
+            confirmEnabled = !busy,
+            dismissEnabled = !busy,
+            destructive = true,
+            onConfirm = { onDelete(editor.category.id) },
+        ) { Text(stringResource(R.string.budget_delete_body, editor.category.name)) }
         return
     }
-    AlertDialog(
+    TulibunDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(stringResource(when {
+        title = stringResource(when {
                 editor.adding -> R.string.budget_add_category
                 editor.category != null -> R.string.budget_edit_category
                 else -> R.string.budget_edit_total
-            }))
+            }),
+        confirmText = stringResource(R.string.add_save),
+        confirmEnabled = !busy && parsed != null && (!editor.adding || selected != null),
+        dismissEnabled = !busy,
+        onConfirm = { if (parsed != null) onSave(selected, parsed) },
+        leadingActions = {
+            if (editor.category != null) {
+                TextButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.action_delete)) }
+            }
         },
-        text = {
+    ) {
             Column(verticalArrangement = Arrangement.spacedBy(AnalysisSize.rowGap)) {
                 if (editor.adding) {
                     Column(Modifier.heightIn(max = AnalysisSize.chartHeight).verticalScroll(rememberScrollState())) {
@@ -254,30 +263,15 @@ private fun BudgetEditorDialog(
                 } else if (editor.category != null) {
                     Text(editor.category.name, color = Ink, style = AnalysisText.label)
                 }
-                OutlinedTextField(
+                TulibunTextField(
                     value = amount,
                     onValueChange = { value -> if (value.all { it in '0'..'9' } && (value.isEmpty() || value.toLongOrNull() != null)) amount = value },
-                    label = { Text(stringResource(R.string.budget_limit_input)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
+                    label = stringResource(R.string.budget_limit_input),
+                    keyboardType = KeyboardType.Number,
+                    moneySuffix = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (error != null) Text(stringResource(error), color = DeepPinkDark, style = AnalysisText.meta)
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { if (parsed != null) onSave(selected, parsed) },
-                enabled = !busy && parsed != null && (!editor.adding || selected != null),
-            ) { Text(stringResource(R.string.add_save)) }
-        },
-        dismissButton = {
-            Row {
-                if (editor.category != null) {
-                    TextButton(onClick = { confirmDelete = true }, enabled = !busy) { Text(stringResource(R.string.action_delete)) }
-                }
-                TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.action_cancel)) }
-            }
-        },
-    )
+    }
 }

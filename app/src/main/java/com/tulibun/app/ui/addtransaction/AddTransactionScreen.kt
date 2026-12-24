@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +37,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -42,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -93,6 +99,7 @@ fun AddTransactionScreen(
     }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showDeleteConfirmation by androidx.compose.runtime.remember { mutableStateOf(false) }
     val isExpense = state.type == TransactionType.EXPENSE
     val visibleCategories = state.categories.filter { it.type == state.type }
     val amount = state.amountDigits.toLongOrNull() ?: 0L
@@ -162,11 +169,31 @@ fun AddTransactionScreen(
             Text(stringResource(R.string.add_save_label), style = MaterialTheme.typography.labelLarge.copy(fontSize = Dimensions.sp17, fontWeight = FontWeight.ExtraBold))
         }
         if (state.editing != null) {
-            OutlinedButton(onClick = {
-                scope.launch { viewModel.deleteEditing()?.let(onDeleted) }
-            }, modifier = Modifier.fillMaxWidth(), shape = CircleShape) {
+            OutlinedButton(onClick = { showDeleteConfirmation = true }, modifier = Modifier.fillMaxWidth(), shape = CircleShape) {
                 Text(stringResource(R.string.add_delete), color = DeepPinkDark)
             }
+        }
+    }
+    val editing = state.editing
+    if (showDeleteConfirmation && editing != null) {
+        val categoryName = state.categories.firstOrNull { it.id == editing.categoryId }?.name
+            ?: stringResource(R.string.category_hidden_fallback)
+        com.tulibun.app.ui.components.TulibunDialog(
+            title = stringResource(R.string.transaction_delete_title),
+            confirmText = stringResource(R.string.action_delete),
+            destructive = true,
+            onDismissRequest = { showDeleteConfirmation = false },
+            onConfirm = {
+                scope.launch {
+                    viewModel.deleteEditing()?.let {
+                        showDeleteConfirmation = false
+                        onDeleted(it)
+                    }
+                }
+            },
+        ) {
+            Text(stringResource(R.string.transaction_delete_details, categoryName, formatMoney(editing.amount)), color = Ink)
+            editing.note?.takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.transaction_delete_note, it), color = InkSoft) }
         }
     }
 }
@@ -227,14 +254,23 @@ private fun DateChip(date: LocalDate, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteField(note: String, onChange: (String) -> Unit, modifier: Modifier) {
+    val requester = androidx.compose.runtime.remember { BringIntoViewRequester() }
+    var focused by androidx.compose.runtime.remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(focused) {
+        if (focused) {
+            kotlinx.coroutines.delay(150)
+            requester.bringIntoView()
+        }
+    }
     Row(modifier.height(Dimensions.dp38).clip(CircleShape).background(MilkWhite).border(Dimensions.dp1, Border, CircleShape).padding(horizontal = Dimensions.dp10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimensions.dp7)) {
         Text(stringResource(R.string.add_note_glyph), color = InkSoft, style = MaterialTheme.typography.bodySmall)
         androidx.compose.foundation.text.BasicTextField(
             value = note,
             onValueChange = onChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).bringIntoViewRequester(requester).onFocusChanged { focused = it.isFocused },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodySmall.copy(color = Ink, fontSize = Dimensions.sp12),
             decorationBox = { inner ->

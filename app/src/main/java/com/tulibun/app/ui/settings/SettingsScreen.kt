@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -59,6 +58,7 @@ import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.ui.components.BunnyExpression
 import com.tulibun.app.ui.components.BunnyImage
 import com.tulibun.app.ui.components.TulibunHeader
+import com.tulibun.app.ui.components.TulibunDialog
 import com.tulibun.app.ui.theme.Border
 import com.tulibun.app.ui.theme.CardShadow
 import com.tulibun.app.ui.theme.CardShape
@@ -179,13 +179,12 @@ fun SettingsScreen(factory: SettingsViewModelFactory, onCategories: () -> Unit) 
         }
     }
     state.actions.pending?.let { pending ->
-        AlertDialog(
+        TulibunDialog(
             onDismissRequest = model::dismissImport,
-            title = { Text(stringResource(R.string.csv_import_confirm, pending.transactions.size)) },
-            text = { Text(stringResource(R.string.csv_import_explain)) },
-            confirmButton = { TextButton(onClick = model::importPending) { Text(stringResource(R.string.action_import)) } },
-            dismissButton = { TextButton(onClick = model::dismissImport) { Text(stringResource(R.string.action_cancel)) } },
-        )
+            title = stringResource(R.string.csv_import_confirm, pending.transactions.size),
+            confirmText = stringResource(R.string.action_import),
+            onConfirm = model::importPending,
+        ) { Text(stringResource(R.string.csv_import_explain)) }
     }
 }
 

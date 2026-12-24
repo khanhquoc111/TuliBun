@@ -10,6 +10,8 @@ import com.tulibun.app.data.prefs.AppSettings
 import com.tulibun.app.data.prefs.SettingsStore
 import com.tulibun.app.data.repository.BackupRepository
 import com.tulibun.app.data.repository.CategoryRepository
+import com.tulibun.app.domain.CategoryColorAlreadyInUse
+import com.tulibun.app.domain.NoAvailableCategoryColor
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.reminder.ReminderScheduler
 import com.tulibun.app.ui.LoadController
@@ -90,6 +92,8 @@ class SettingsViewModel(
             if (category.id == 0L) categories.add(category)
             else check(categories.update(category))
             onSuccess()
+        } catch (used: CategoryColorAlreadyInUse) {
+            notify(R.string.category_color_in_use, used.existingName)
         } catch (_: IllegalArgumentException) {
             notify(R.string.category_duplicate)
         }
@@ -108,6 +112,8 @@ class SettingsViewModel(
                 block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (_: NoAvailableCategoryColor) {
+                notify(R.string.csv_colors_exhausted)
             } catch (_: Exception) {
                 notify(error)
             } finally {

@@ -18,9 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,8 +40,15 @@ import com.tulibun.app.R
 import com.tulibun.app.ui.components.LoadError
 import com.tulibun.app.domain.model.Category
 import com.tulibun.app.domain.model.TransactionType
+import com.tulibun.app.domain.CategoryColorAssignment
+import com.tulibun.app.domain.FALLBACK_CATEGORY_COLOR_KEY
+import com.tulibun.app.domain.canonicalCategoryColorKey
+import com.tulibun.app.domain.categoryUsingColor
+import com.tulibun.app.domain.firstAvailableCategoryColor
 import com.tulibun.app.ui.components.AnalysisCategoryIcon
 import com.tulibun.app.ui.components.SoftCard
+import com.tulibun.app.ui.components.TulibunDialog
+import com.tulibun.app.ui.components.TulibunTextField
 import com.tulibun.app.ui.components.TulibunFilterChip
 import com.tulibun.app.ui.components.TulibunHeader
 import com.tulibun.app.ui.components.categoryBackground
@@ -51,7 +56,9 @@ import com.tulibun.app.ui.components.categoryIconResource
 import com.tulibun.app.ui.theme.Border
 import com.tulibun.app.ui.theme.ControlShape
 import com.tulibun.app.ui.theme.DeepPink
+import com.tulibun.app.ui.theme.CategoryPalette
 import com.tulibun.app.ui.theme.Ink
+import com.tulibun.app.ui.theme.InkSoft
 import com.tulibun.app.ui.theme.NavigationGlyphSize
 import com.tulibun.app.ui.theme.NavigationTouchSize
 import com.tulibun.app.ui.theme.ScreenBottom
@@ -70,11 +77,6 @@ private val iconOptions = listOf(
     "gift" to R.string.category_icon_gift, "home" to R.string.category_icon_home,
     "salary" to R.string.category_icon_salary, "savings" to R.string.category_icon_savings,
 )
-private val colorOptions = listOf(
-    "pink" to R.string.category_color_pink, "green" to R.string.category_color_green,
-    "lavender" to R.string.category_color_lavender, "cream" to R.string.category_color_cream,
-)
-
 @Composable
 fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) {
     val model: SettingsViewModel = viewModel(factory = factory)
@@ -82,6 +84,10 @@ fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) 
     var type by remember { mutableStateOf(TransactionType.EXPENSE) }
     var editing by remember { mutableStateOf<Category?>(null) }
     var adding by remember { mutableStateOf(false) }
+    val colorAssignments = remember(state.categories) {
+        state.categories.map { CategoryColorAssignment(it.id, it.name, it.colorKey, it.isArchived) }
+    }
+    val firstFreeColor = remember(colorAssignments) { firstAvailableCategoryColor(colorAssignments) }
     val backLabel = stringResource(R.string.navigate_back)
     BackHandler(onBack = onBack)
     if (state.loadError) {
@@ -112,12 +118,22 @@ fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) 
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SettingsSize.rowGap)) {
                             AnalysisCategoryIcon(category, large = true)
                             Text(category.name, Modifier.weight(1f), color = Ink, style = SettingsText.title)
-                            TextButton(onClick = { editing = category }) { Text(stringResource(R.string.action_edit)) }
+                            TextButton(onClick = { model.clearNotice(state.actions.notice?.id ?: 0); editing = category }) { Text(stringResource(R.string.action_edit)) }
                         }
                     }
                 }
                 item {
-                    Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.category_add)) }
+                    Column(verticalArrangement = Arrangement.spacedBy(SettingsSize.smallGap)) {
+                        Button(
+                            onClick = {
+                                if (firstFreeColor == null) model.notify(R.string.category_colors_exhausted)
+                                else { model.clearNotice(state.actions.notice?.id ?: 0); adding = true }
+                            },
+                            enabled = firstFreeColor != null,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.category_add)) }
+                        if (firstFreeColor == null) Text(stringResource(R.string.category_colors_exhausted), color = DeepPink)
+                    }
                 }
             }
         }
@@ -125,7 +141,9 @@ fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) 
     }
     if (adding || editing != null) {
         CategoryEditor(
-            category = editing, type = type, busy = state.actions.busy, error = state.actions.notice?.text,
+            category = editing, type = type, busy = state.actions.busy, notice = state.actions.notice,
+            assignments = colorAssignments,
+            initialColor = canonicalCategoryColorKey(editing?.colorKey ?: firstFreeColor ?: FALLBACK_CATEGORY_COLOR_KEY),
             onDismiss = { state.actions.notice?.let { model.clearNotice(it.id) }; adding = false; editing = null },
             onSave = { category ->
                 state.actions.notice?.let { model.clearNotice(it.id) }
@@ -135,44 +153,57 @@ fun CategoryManageScreen(factory: SettingsViewModelFactory, onBack: () -> Unit) 
                 state.actions.notice?.let { model.clearNotice(it.id) }
                 model.archiveCategory(id) { adding = false; editing = null }
             },
+            onColorConflict = { name -> model.notify(R.string.category_color_in_use, name) },
+            onColorSelected = { state.actions.notice?.let { model.clearNotice(it.id) } },
         )
     }
 }
 
 @Composable
 private fun CategoryEditor(
-    category: Category?, type: TransactionType, busy: Boolean, error: Int?, onDismiss: () -> Unit,
+    category: Category?, type: TransactionType, busy: Boolean, notice: SettingsNotice?,
+    assignments: List<CategoryColorAssignment>, initialColor: String, onDismiss: () -> Unit,
     onSave: (Category) -> Unit, onArchive: (Long) -> Unit,
+    onColorConflict: (String) -> Unit,
+    onColorSelected: () -> Unit,
 ) {
     var name by remember(category) { mutableStateOf(category?.name.orEmpty()) }
     var icon by remember(category) { mutableStateOf(category?.iconKey?.takeIf { key -> iconOptions.any { it.first == key } } ?: "food") }
-    var color by remember(category) { mutableStateOf(category?.colorKey ?: "pink") }
+    var color by remember(category) { mutableStateOf(initialColor) }
     var confirmArchive by remember(category) { mutableStateOf(false) }
+    val error = notice?.text
     if (confirmArchive && category != null) {
-        AlertDialog(
+        TulibunDialog(
             onDismissRequest = { confirmArchive = false },
-            title = { Text(stringResource(R.string.category_archive)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.category_archive_confirm, category.name))
-                    if (error == R.string.category_error) Text(stringResource(R.string.category_error), color = DeepPink)
-                }
-            },
-            confirmButton = { TextButton(onClick = { onArchive(category.id) }, enabled = !busy) { Text(stringResource(R.string.category_archive)) } },
-            dismissButton = { TextButton(onClick = { confirmArchive = false }, enabled = !busy) { Text(stringResource(R.string.action_cancel)) } },
-        )
+            title = stringResource(R.string.category_archive),
+            confirmText = stringResource(R.string.category_archive),
+            confirmEnabled = !busy,
+            dismissEnabled = !busy,
+            destructive = true,
+            onConfirm = { onArchive(category.id) },
+        ) {
+            Text(stringResource(R.string.category_archive_confirm, category.name))
+            if (error == R.string.category_error) Text(stringResource(R.string.category_error), color = DeepPink)
+        }
         return
     }
     fun draft() = Category(
         id = category?.id ?: 0, name = name.trim(), iconKey = icon, colorKey = color,
         type = category?.type ?: type, sortOrder = category?.sortOrder ?: 0,
     )
-    AlertDialog(
+    TulibunDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (category == null) R.string.category_add else R.string.category_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(SettingsSize.smallGap)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.category_name)) }, singleLine = true)
+        title = stringResource(if (category == null) R.string.category_add else R.string.category_edit),
+        confirmText = stringResource(R.string.add_save),
+        confirmEnabled = name.isNotBlank() && !busy,
+        dismissEnabled = !busy,
+        onConfirm = { onSave(draft()) },
+        leadingActions = {
+            if (category != null) TextButton(onClick = { confirmArchive = true }, enabled = !busy) { Text(stringResource(R.string.category_archive)) }
+        },
+    ) {
+            Column(verticalArrangement = Arrangement.spacedBy(SettingsSize.smallGap)) {
+                TulibunTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.category_name))
                 Text(stringResource(R.string.category_icon), style = SettingsText.title)
                 iconOptions.chunked(4).forEach { options ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -189,27 +220,38 @@ private fun CategoryEditor(
                     }
                 }
                 Text(stringResource(R.string.category_color), style = SettingsText.title)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    colorOptions.forEach { (key, label) ->
-                        val description = stringResource(label)
-                        Box(
-                            Modifier.size(NavigationTouchSize).clip(CircleShape).background(categoryBackground(key))
-                                .border(SettingsSize.rowHorizontal / 2, if (color == key) DeepPink else Border, CircleShape)
-                                .clickable { color = key }.semantics { contentDescription = description },
-                        )
+                CategoryPalette.chunked(5).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        row.forEach { option ->
+                            val description = stringResource(option.label)
+                            val usedBy = categoryUsingColor(assignments, option.key, category?.id)
+                            val accessibleDescription = usedBy?.let { stringResource(R.string.category_color_in_use, it.name) } ?: description
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(
+                                    Modifier.size(SettingsSize.colorSwatch).clip(CircleShape).background(option.background)
+                                        .border(SettingsSize.swatchBorder, if (color == option.key) DeepPink else Border, CircleShape)
+                                        .clickable {
+                                            if (usedBy != null) onColorConflict(usedBy.name)
+                                            else { color = option.key; onColorSelected() }
+                                        }
+                                        .semantics { contentDescription = accessibleDescription },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (usedBy != null) Text(stringResource(R.string.category_color_used), color = InkSoft, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                                    else if (color == option.key) Text(stringResource(R.string.category_color_selected), color = Ink, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                                }
+                                Text(
+                                    description,
+                                    color = InkSoft,
+                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    maxLines = 2,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                )
+                            }
+                        }
                     }
                 }
-                if (error == R.string.category_duplicate || error == R.string.category_error) {
-                    Text(stringResource(requireNotNull(error)), color = DeepPink)
-                }
+                notice?.let { Text(stringResource(it.text, *it.args.toTypedArray()), color = DeepPink) }
             }
-        },
-        confirmButton = { TextButton(onClick = { onSave(draft()) }, enabled = name.isNotBlank() && !busy) { Text(stringResource(R.string.add_save)) } },
-        dismissButton = {
-            Row {
-                if (category != null) TextButton(onClick = { confirmArchive = true }, enabled = !busy) { Text(stringResource(R.string.category_archive)) }
-                TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.action_cancel)) }
-            }
-        },
-    )
+    }
 }

@@ -61,7 +61,6 @@ fun AppNavHost(openAddRequest: Int = 0) {
     }
 
     Scaffold(
-        modifier = Modifier.imePadding(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             BottomNavBar(
@@ -76,7 +75,7 @@ fun AppNavHost(openAddRequest: Int = 0) {
         },
         containerColor = ScreenTop,
     ) { padding ->
-        NavHost(navController = navController, startDestination = Routes.HOME, modifier = Modifier.padding(padding)) {
+        NavHost(navController = navController, startDestination = Routes.HOME, modifier = Modifier.padding(padding).imePadding()) {
             composable(Routes.HOME) {
                 HomeScreen(
                     factory = HomeViewModelFactory(container.transactionRepository, container.categoryRepository, container.budgetRepository, viewedMonth),

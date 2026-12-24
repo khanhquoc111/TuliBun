@@ -3,6 +3,9 @@ package com.tulibun.app.data.repository
 import com.tulibun.app.data.db.dao.CategoryDao
 import com.tulibun.app.data.prefs.SettingsStore
 import com.tulibun.app.data.seed.DefaultCategories
+import com.tulibun.app.domain.CategoryColorAlreadyInUse
+import com.tulibun.app.domain.CategoryColorAssignment
+import com.tulibun.app.domain.categoryUsingColor
 import com.tulibun.app.domain.model.Category
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +29,7 @@ class CategoryRepository(
     suspend fun add(category: Category): Category = withContext(Dispatchers.IO) {
         require(category.id == 0L) { "Danh mục mới không được có ID" }
         val all = categoryDao.getAll()
+        requireColorIsAvailable(all.map { CategoryColorAssignment(it.id, it.name, it.colorKey, it.isArchived) }, category.colorKey)
         require(all.none { it.type == category.type.name && categoryNameKey(it.name) == categoryNameKey(category.name) }) {
             "Tên danh mục đã tồn tại"
         }
@@ -36,7 +40,14 @@ class CategoryRepository(
 
     suspend fun update(category: Category): Boolean = withContext(Dispatchers.IO) {
         require(category.id > 0) { "Danh mục chưa được lưu" }
-        require(categoryDao.getAll().none {
+        val all = categoryDao.getAll()
+        val colorConflict = categoryUsingColor(
+            all.map { CategoryColorAssignment(it.id, it.name, it.colorKey, it.isArchived) },
+            category.colorKey,
+            category.id,
+        )
+        if (colorConflict != null) throw CategoryColorAlreadyInUse(colorConflict.name)
+        require(all.none {
             it.id != category.id && it.type == category.type.name && categoryNameKey(it.name) == categoryNameKey(category.name)
         }) { "Tên danh mục đã tồn tại" }
         categoryDao.update(category.toEntity()) > 0
@@ -52,6 +63,10 @@ class CategoryRepository(
         categoryDao.insertDefaults(DefaultCategories.all)
         settingsStore.markDefaultsSeeded()
     }
+}
+
+private fun requireColorIsAvailable(categories: List<CategoryColorAssignment>, colorKey: String) {
+    categoryUsingColor(categories, colorKey)?.let { throw CategoryColorAlreadyInUse(it.name) }
 }
 
 internal fun categoryNameKey(name: String): String = name.trim().lowercase(Locale.ROOT)
